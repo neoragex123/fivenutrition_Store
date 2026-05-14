@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title><%= title %></title><link rel="stylesheet" href="/css/style.css"></head><body>
+<%- include('../partials/header') %>
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <a href="/admin"><i data-lucide="layout-dashboard"></i>  Dashboard</a><a href="/admin/products"><i data-lucide="package"></i>  Produits</a><a href="/admin/categories"><i data-lucide="tag"></i>  Catégories</a><a href="/admin/orders" class="active"><i data-lucide="shopping-cart"></i>  Commandes</a><a href="/admin/customers"><i data-lucide="users"></i>  Clients</a><a href="/admin/coupons"><i data-lucide="ticket"></i>  Codes Promo</a><a href="/admin/reviews"><i data-lucide="star" style="fill:currentColor;"></i> Avis Clients</a>
+    <a href="/admin/settings"><i data-lucide="settings"></i>  Paramètres</a><a href="/" style="margin-top:24px;border-top:1px solid var(--border);padding-top:12px;"><i data-lucide="globe"></i>  Voir la boutique</a>
+  </aside>
+  <main class="admin-content">
+    <a href="/admin/orders" style="color:var(--text-muted);font-size:0.9rem;">← Retour</a>
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h1 style="margin-top:12px;">Commande <%= order.order_number %></h1>
+      <a href="/admin/orders/<%= order.id %>/invoice" target="_blank" class="btn btn-outline"><i data-lucide="printer" style="width:1em;height:1em;margin-right:8px;vertical-align:-2px;"></i> Facture</a>
+    </div>
+    <div class="profile-grid" style="margin-top:20px;">
+      <div>
+        <div class="admin-form-card">
+          <h2>Changer le statut</h2>
+          <form method="POST" action="/admin/orders/<%= order.id %>/status" style="display:flex;gap:12px;align-items:end;">
+            <select name="status" class="form-control" style="flex:1;">
+              <% ['pending','confirmed','processing','shipping','delivered','cancelled'].forEach(s => { %>
+              <option value="<%= s %>" <%= order.status === s ? 'selected' : '' %>><%= s %></option>
+              <% }); %>
+            </select>
+            <button type="submit" class="btn btn-primary">Mettre à jour</button>
+          </form>
+        </div>
+        <div class="admin-form-card">
+          <h2>Articles</h2>
+          <% items.forEach(item => { %>
+          <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:0.9rem;">
+            <span><%= item.product_name %> (<%= item.variant_info %>) × <%= item.quantity %></span>
+            <span style="font-weight:600;"><%= item.total_price.toFixed(2) %> DH</span>
+          </div>
+          <% }); %>
+          <div style="display:flex;justify-content:space-between;padding:8px 0;"><span>Livraison</span><span><%= order.shipping_cost === 0 ? 'Gratuite' : order.shipping_cost.toFixed(2) + ' DH' %></span></div>
+          <div style="display:flex;justify-content:space-between;padding:12px 0;font-weight:700;font-size:1.1rem;color:var(--accent);border-top:2px solid var(--accent);margin-top:4px;"><span>Total</span><span><%= order.total_amount.toFixed(2) %> DH</span></div>
+        </div>
+      </div>
+      <div class="admin-form-card">
+        <h2>Client & Livraison</h2>
+        <p><strong><%= order.first_name %> <%= order.last_name %></strong></p>
+        <p><i data-lucide="phone" style="display:inline;vertical-align:-3px;margin-right:4px;width:1.2em;height:1.2em;"></i> <%= order.phone %></p>
+        <p><i data-lucide="mail" style="display:inline;vertical-align:-3px;margin-right:4px;width:1.2em;height:1.2em;"></i> <%= order.email %></p>
+        <hr style="border-color:var(--border);margin:12px 0;">
+        <p><i data-lucide="map-pin" style="display:inline;vertical-align:-3px;margin-right:4px;width:1.2em;height:1.2em;"></i> <%= order.address %></p>
+        <p><%= order.city %><% if(order.zip_code){%> - <%=order.zip_code%><%}%></p>
+        <% if(order.notes){%><hr style="border-color:var(--border);margin:12px 0;"><p>📝 <%= order.notes %></p><%}%>
+        <hr style="border-color:var(--border);margin:12px 0;">
+        <p>💰 Paiement à la livraison</p>
+        <p style="color:var(--text-muted);font-size:0.85rem;margin-top:8px;">Commandé le <%= new Date(order.created_at).toLocaleDateString('fr-FR') %></p>
+      </div>
+    </div>
+  </main>
+</div>
+</body></html>

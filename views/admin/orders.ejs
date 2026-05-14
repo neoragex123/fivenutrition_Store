@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title><%= title %></title><link rel="stylesheet" href="/css/style.css"></head><body>
+<%- include('../partials/header') %>
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <a href="/admin"><i data-lucide="layout-dashboard"></i>  Dashboard</a><a href="/admin/products"><i data-lucide="package"></i>  Produits</a><a href="/admin/categories"><i data-lucide="tag"></i>  Catégories</a><a href="/admin/orders" class="active"><i data-lucide="shopping-cart"></i>  Commandes</a><a href="/admin/customers"><i data-lucide="users"></i>  Clients</a><a href="/admin/coupons"><i data-lucide="ticket"></i>  Codes Promo</a><a href="/admin/reviews"><i data-lucide="star" style="fill:currentColor;"></i> Avis Clients</a>
+    <a href="/admin/settings"><i data-lucide="settings"></i>  Paramètres</a><a href="/" style="margin-top:24px;border-top:1px solid var(--border);padding-top:12px;"><i data-lucide="globe"></i>  Voir la boutique</a>
+  </aside>
+  <main class="admin-content">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h1><i data-lucide="shopping-cart"></i>  Commandes</h1>
+      <a href="/admin/orders/export-csv" class="btn btn-outline"><i data-lucide="download" style="width:1em;height:1em;margin-right:8px;vertical-align:-2px;"></i> Exporter CSV</a>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;margin-top:16px;">
+      <a href="/admin/orders" class="btn btn-sm <%= !currentStatus ? 'btn-primary' : 'btn-secondary' %>">Toutes</a>
+      <a href="/admin/orders?status=pending" class="btn btn-sm <%= currentStatus==='pending' ? 'btn-primary' : 'btn-secondary' %>">En attente</a>
+      <a href="/admin/orders?status=confirmed" class="btn btn-sm <%= currentStatus==='confirmed' ? 'btn-primary' : 'btn-secondary' %>">Confirmées</a>
+      <a href="/admin/orders?status=shipping" class="btn btn-sm <%= currentStatus==='shipping' ? 'btn-primary' : 'btn-secondary' %>">En livraison</a>
+      <a href="/admin/orders?status=delivered" class="btn btn-sm <%= currentStatus==='delivered' ? 'btn-primary' : 'btn-secondary' %>">Livrées</a>
+      <a href="/admin/orders?status=cancelled" class="btn btn-sm <%= currentStatus==='cancelled' ? 'btn-primary' : 'btn-secondary' %>">Annulées</a>
+    </div>
+    <% if(orders.length === 0) { %><p style="color:var(--text-muted);">Aucune commande</p>
+    <% } else { %>
+    <table class="admin-table">
+      <thead><tr><th>N°</th><th>Client</th><th>Ville</th><th>Total</th><th>Statut</th><th>Date</th><th>Action</th></tr></thead>
+      <tbody>
+        <% orders.forEach(o => { %>
+        <tr>
+          <td><strong><%= o.order_number %></strong></td>
+          <td><%= o.first_name %> <%= o.last_name %><br><small style="color:var(--text-muted);"><%= o.phone %></small></td>
+          <td><%= o.city %></td>
+          <td style="font-weight:600;color:var(--accent);"><%= o.total_amount.toFixed(2) %> DH</td>
+          <td><span class="status-badge status-<%= o.status %>"><%= o.status %></span></td>
+          <td><%= new Date(o.created_at).toLocaleDateString('fr-FR') %></td>
+          <td><a href="/admin/orders/<%= o.id %>" class="btn btn-sm btn-secondary">Détails</a></td>
+        </tr>
+        <% }); %>
+      </tbody>
+    </table>
+    <% } %>
+  </main>
+</div>
+</body></html>

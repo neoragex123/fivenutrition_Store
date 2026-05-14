@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title><%= title %></title><link rel="stylesheet" href="/css/style.css"></head><body>
+<%- include('../partials/header') %>
+<div class="container" style="padding:40px 20px;">
+  <a href="/orders" style="color:var(--text-muted);font-size:0.9rem;">← Retour aux commandes</a>
+  <h1 style="font-size:1.5rem;margin:16px 0;">Commande <%= order.order_number %></h1>
+  <span class="status-badge status-<%= order.status %>"><%= order.status %></span>
+  <div class="profile-grid" style="margin-top:24px;">
+    <div class="admin-form-card">
+      <h2>Articles</h2>
+      <% items.forEach(item => { %>
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:0.9rem;">
+          <span><%= item.product_name %> (<%= item.variant_info %>) × <%= item.quantity %></span>
+          <span style="font-weight:600;"><%= item.total_price.toFixed(2) %> DH</span>
+        </div>
+      <% }); %>
+      <div style="display:flex;justify-content:space-between;padding:8px 0;font-size:0.9rem;"><span>Livraison</span><span><%= order.shipping_cost === 0 ? 'Gratuite' : order.shipping_cost.toFixed(2) + ' DH' %></span></div>
+      <div style="display:flex;justify-content:space-between;padding:12px 0;font-weight:700;color:var(--accent);font-size:1.1rem;border-top:2px solid var(--accent);margin-top:4px;"><span>Total</span><span><%= order.total_amount.toFixed(2) %> DH</span></div>
+    </div>
+    <div class="admin-form-card">
+      <h2>Livraison</h2>
+      <p><strong><%= order.first_name %> <%= order.last_name %></strong></p>
+      <p style="color:var(--text-muted);"><%= order.address %><br><%= order.city %><% if(order.zip_code){%> - <%=order.zip_code%><%}%></p>
+      <p style="margin-top:8px;"><i data-lucide="phone" style="display:inline;vertical-align:-3px;margin-right:4px;width:1.2em;height:1.2em;"></i> <%= order.phone %></p>
+      <p><i data-lucide="mail" style="display:inline;vertical-align:-3px;margin-right:4px;width:1.2em;height:1.2em;"></i> <%= order.email %></p>
+      <p style="margin-top:12px;">💰 Paiement à la livraison</p>
+      <p style="margin-top:8px;color:var(--text-muted);font-size:0.85rem;">Commandé le <%= new Date(order.created_at).toLocaleDateString('fr-FR') %></p>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>
+</body></html>

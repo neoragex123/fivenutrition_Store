@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title><%= title %></title><link rel="stylesheet" href="/css/style.css"></head><body>
+<%- include('../partials/header') %>
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <a href="/admin"><i data-lucide="layout-dashboard"></i>  Dashboard</a>
+    <a href="/admin/products"><i data-lucide="package"></i>  Produits</a>
+    <a href="/admin/categories"><i data-lucide="tag"></i>  Catégories</a>
+    <a href="/admin/orders"><i data-lucide="shopping-cart"></i>  Commandes</a>
+    <a href="/admin/customers"><i data-lucide="users"></i>  Clients</a>
+    <a href="/admin/coupons" class="active"><i data-lucide="ticket"></i>  Codes Promo</a>
+    <a href="/admin/reviews"><i data-lucide="star" style="fill:currentColor;"></i> Avis Clients</a>
+    <a href="/admin/settings"><i data-lucide="settings"></i>  Paramètres</a>
+    <a href="/" style="margin-top:24px;border-top:1px solid var(--border);padding-top:12px;"><i data-lucide="globe"></i>  Voir la boutique</a>
+  </aside>
+  <main class="admin-content">
+    <h1><i data-lucide="ticket"></i>  Codes Promo</h1>
+    <% if (typeof success !== 'undefined' && success) { %><div class="alert alert-success"><%= success %></div><% } %>
+    <% if (typeof error !== 'undefined' && error) { %><div class="alert alert-error"><%= error %></div><% } %>
+    
+    <div class="admin-form-card">
+      <h2>Créer un code promo</h2>
+      <form method="POST" action="/admin/coupons/add">
+        <div class="form-row">
+          <div class="form-group"><label>Code * (ex: FITNESS20)</label><input type="text" name="code" class="form-control" required></div>
+          <div class="form-group"><label>Type de réduction</label><select name="discount_type" class="form-control"><option value="percentage">Pourcentage (%)</option><option value="fixed">Montant Fixe (DH)</option></select></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Valeur *</label><input type="number" name="discount_value" class="form-control" step="0.01" required></div>
+          <div class="form-group"><label>Achat minimum (DH)</label><input type="number" name="min_cart_value" class="form-control" value="0"></div>
+        </div>
+        <div class="form-group"><label>Valable jusqu'au (Optionnel)</label><input type="date" name="valid_until" class="form-control"></div>
+        <button type="submit" class="btn btn-primary">+ Ajouter le code</button>
+      </form>
+    </div>
+
+    <div class="admin-form-card">
+      <table class="admin-table">
+        <thead><tr><th>Code</th><th>Réduction</th><th>Achat Min.</th><th>Expiration</th><th>Statut</th><th>Actions</th></tr></thead>
+        <tbody>
+          <% if (coupons.length === 0) { %>
+            <tr><td colspan="6" style="text-align:center;color:var(--text-muted);">Aucun code promo</td></tr>
+          <% } %>
+          <% coupons.forEach(c => { %>
+          <tr>
+            <td><strong style="color:var(--accent);"><%= c.code %></strong></td>
+            <td><%= c.discount_type === 'percentage' ? c.discount_value + '%' : c.discount_value + ' DH' %></td>
+            <td><%= c.min_cart_value > 0 ? c.min_cart_value + ' DH' : 'Aucun' %></td>
+            <td><%= c.valid_until ? new Date(c.valid_until).toLocaleDateString() : 'Illimité' %></td>
+            <td>
+              <form method="POST" action="/admin/coupons/toggle/<%= c.id %>" style="display:inline;">
+                <button type="submit" class="btn btn-sm <%= c.is_active ? 'btn-secondary' : 'btn-outline' %>"><%= c.is_active ? 'Actif' : 'Inactif' %></button>
+              </form>
+            </td>
+            <td>
+              <form method="POST" action="/admin/coupons/delete/<%= c.id %>" style="display:inline;" onsubmit="return confirm('Supprimer ce code promo ?')">
+                <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
+              </form>
+            </td>
+          </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+</body></html>

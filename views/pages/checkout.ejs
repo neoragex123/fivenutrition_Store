@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title><%= title %></title><link rel="stylesheet" href="/css/style.css"></head><body>
+<%- include('../partials/header') %>
+<div class="container">
+  <div class="checkout-grid">
+    <div class="checkout-form">
+      <h2>📋 Informations de livraison</h2>
+      <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+      <form method="POST" action="/checkout">
+        <div class="form-row">
+          <div class="form-group"><label>Prénom *</label><input type="text" name="first_name" class="form-control" value="<%= (user && user.first_name) ? user.first_name : '' %>" required></div>
+          <div class="form-group"><label>Nom *</label><input type="text" name="last_name" class="form-control" value="<%= (user && user.last_name) ? user.last_name : '' %>" required></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Email *</label><input type="email" name="email" class="form-control" value="<%= (user && user.email) ? user.email : '' %>" required></div>
+          <div class="form-group"><label>Téléphone *</label><input type="tel" name="phone" class="form-control" value="<%= (user && user.phone) ? user.phone : '' %>" placeholder="+212 6XX-XXXXXX" required></div>
+        </div>
+        <div class="form-group"><label>Adresse complète *</label><input type="text" name="address" class="form-control" value="<%= (user && user.address) ? user.address : '' %>" required></div>
+        <div class="form-row">
+          <div class="form-group"><label>Ville *</label><input type="text" name="city" class="form-control" value="<%= (user && user.city) ? user.city : '' %>" required></div>
+          <div class="form-group"><label>Code postal</label><input type="text" name="zip_code" class="form-control" value="<%= (user && user.zip_code) ? user.zip_code : '' %>"></div>
+        </div>
+        <div class="form-group"><label>Notes (optionnel)</label><textarea name="notes" class="form-control" rows="3" placeholder="Instructions de livraison..."></textarea></div>
+        <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:20px;">
+          <h3 style="font-size:0.95rem;margin-bottom:8px;">💰 Mode de paiement</h3>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="radio" checked disabled> Paiement à la livraison (Cash)</label>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg btn-block"><i data-lucide="check-circle"></i> Confirmer la commande</button>
+      </form>
+    </div>
+    <div class="order-summary">
+      <h2><i data-lucide="package"></i>  Récapitulatif</h2>
+      <% cartItems.forEach(item => { %>
+        <div class="order-summary-item">
+          <span class="name"><%= item.product_name %><br><small style="color:var(--text-muted);"><%= item.weight %><% if(item.flavor){%> - <%=item.flavor%><%}%> × <%= item.quantity %></small></span>
+          <span class="price"><%= (item.price * item.quantity).toFixed(2) %> DH</span>
+        </div>
+      <% }); %>
+      <div class="order-summary-item"><span class="name">Sous-total</span><span class="price"><%= subtotal.toFixed(2) %> DH</span></div>
+      <% if (discountAmount > 0) { %>
+        <div class="order-summary-item" style="color:var(--success);font-weight:600;"><span class="name">Réduction (<%= couponCode %>)</span><span class="price">- <%= discountAmount.toFixed(2) %> DH</span></div>
+      <% } %>
+      <div class="order-summary-item"><span class="name">Livraison</span><span class="price"><%= shipping === 0 ? 'Gratuite' : shipping.toFixed(2) + ' DH' %></span></div>
+      <div class="order-summary-item" style="font-weight:700;font-size:1.1rem;color:var(--accent);border-top:2px solid var(--accent);padding-top:12px;margin-top:8px;">
+        <span>Total</span><span><%= total.toFixed(2) %> DH</span>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>
+</body></html>

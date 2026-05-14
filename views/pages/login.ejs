@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title><%= title %></title><link rel="stylesheet" href="/css/style.css"></head><body>
+<%- include('../partials/header') %>
+<div class="auth-page">
+  <div class="auth-card">
+    <h1>Connexion</h1>
+    <p class="subtitle">Connectez-vous à votre compte</p>
+    <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+    <form method="POST" action="/login">
+      <input type="hidden" name="redirect" value="<%= redirect %>">
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" name="email" class="form-control" placeholder="votre@email.com" required>
+      </div>
+      <div class="form-group">
+        <label>Mot de passe</label>
+        <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block btn-lg">Se Connecter</button>
+    </form>
+    <p style="text-align:center;margin-top:20px;color:var(--text-muted);font-size:0.9rem;">
+      Pas encore de compte ? <a href="/register">Créer un compte</a>
+    </p>
+  </div>
+</div>
+<%- include('../partials/footer') %>
+</body></html>

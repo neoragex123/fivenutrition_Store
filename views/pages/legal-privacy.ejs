@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<%- include('../partials/header') %>
+<div class="container" style="padding-top: 40px; padding-bottom: 80px;">
+  <h1 style="margin-bottom: 24px; font-family: 'Bebas Neue', sans-serif; letter-spacing: 2px;">Politique de Confidentialité</h1>
+  <div style="background: var(--bg-card); padding: 32px; border-radius: var(--radius); border: 1px solid var(--border); line-height: 1.8; color: var(--text-secondary);">
+    <p>Chez <strong>FiveNutrition</strong>, nous nous engageons à protéger vos données personnelles.</p>
+    
+    <p style="margin-top: 16px;"><strong>1. Collecte des données</strong><br>
+    Nous collectons les données nécessaires au traitement de vos commandes (Nom, Prénom, Téléphone, Adresse, Email) lors de votre inscription ou passage en caisse.</p>
+
+    <p style="margin-top: 16px;"><strong>2. Utilisation des données</strong><br>
+    Vos informations sont utilisées exclusivement pour :<br>
+    - L'expédition et la livraison de vos commandes.<br>
+    - L'envoi d'emails de confirmation et de suivi de commande.<br>
+    - Améliorer notre service client.</p>
+
+    <p style="margin-top: 16px;"><strong>3. Protection de vos données</strong><br>
+    Vos données ne seront jamais vendues, échangées ou transférées à des tiers sans votre consentement, en dehors des partenaires logistiques (livreurs) pour assurer la remise de votre colis.</p>
+
+    <p style="margin-top: 16px;"><strong>4. Cookies</strong><br>
+    Notre site utilise des cookies de session uniquement pour maintenir votre connexion (si vous avez un compte) et conserver les articles dans votre panier.</p>
+
+    <p style="margin-top: 16px;"><strong>5. Vos droits</strong><br>
+    Vous pouvez à tout moment demander la modification ou la suppression de vos données personnelles en nous contactant à <%= settings.store_email || 'contact@fivenutrition.com' %>.</p>
+  </div>
+</div>
+<%- include('../partials/footer') %>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<div class="side-cart-overlay" id="side-cart-overlay" onclick="closeSideCart()"></div>
+<div class="side-cart" id="side-cart">
+  <div class="side-cart-header">
+    <h2>MON PANIER</h2>
+    <button class="side-cart-close" onclick="closeSideCart()">×</button>
+  </div>
+  
+  <div class="side-cart-body" id="side-cart-body">
+    <div style="text-align:center;padding:40px;color:var(--text-muted);">Chargement...</div>
+  </div>
+  
+  <div class="side-cart-footer">
+    <div id="side-cart-shipping-info" style="margin-bottom:16px;"></div>
+    
+    <div class="side-cart-summary-row">
+      <span style="color:var(--text-secondary);">Sous-total</span>
+      <span id="side-cart-subtotal" style="font-weight:600;">0.00 DH</span>
+    </div>
+    <div class="side-cart-summary-row" id="side-cart-discount-row" style="display:none;color:var(--success);">
+      <span>Réduction (<span id="side-cart-coupon"></span>)</span>
+      <span id="side-cart-discount">- 0.00 DH</span>
+    </div>
+    <div class="side-cart-summary-total">
+      <span>TOTAL</span>
+      <span id="side-cart-total" style="color:var(--accent);">0.00 DH</span>
+    </div>
+    
+    <a href="/cart" class="btn btn-outline btn-block" style="margin-bottom:8px;">Voir le panier</a>
+    <a href="/checkout" class="btn btn-primary btn-block" id="side-cart-checkout-btn">Passer à la caisse</a>
+  </div>
+</div>
+
+<script>
+function openSideCart() {
+  document.getElementById('side-cart-overlay').classList.add('open');
+  document.getElementById('side-cart').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  fetchSideCart();
+}
+
+function closeSideCart() {
+  document.getElementById('side-cart-overlay').classList.remove('open');
+  document.getElementById('side-cart').classList.remove('open');
+  document.body.style.overflow = 'auto';
+}
+
+function fetchSideCart() {
+  fetch('/api/cart')
+    .then(r => r.json())
+    .then(data => {
+      if (data.success) {
+        renderSideCart(data);
+      }
+    })
+    .catch(err => console.error('Error fetching cart:', err));
+}
+
+function renderSideCart(data) {
+  const body = document.getElementById('side-cart-body');
+  
+  // Update Header Badge
+  const cartCount = data.cartItems.reduce((sum, i) => sum + i.quantity, 0);
+  const badge = document.getElementById('cart-badge');
+  if (badge) {
+    badge.textContent = cartCount;
+    badge.style.display = cartCount > 0 ? 'flex' : 'none';
+  } else if (cartCount > 0) {
+    const icon = document.querySelector('.cart-icon');
+    if (icon) icon.innerHTML = '<i data-lucide="shopping-cart"></i><span class="cart-badge" id="cart-badge" style="display:flex;">' + cartCount + '</span>';
+  }
+
+  if (data.cartItems.length === 0) {
+    body.innerHTML = `
+      <div class="side-cart-empty">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+        <p>Votre panier est vide</p>
+        <button class="btn btn-primary" onclick="closeSideCart(); window.location.href='/shop';" style="margin-top:16px;">Découvrir nos produits</button>
+      </div>
+    `;
+    document.getElementById('side-cart-checkout-btn').style.display = 'none';
+    document.getElementById('side-cart-shipping-info').style.display = 'none';
+    document.getElementById('side-cart-discount-row').style.display = 'none';
+    document.getElementById('side-cart-subtotal').textContent = '0.00 DH';
+    document.getElementById('side-cart-total').textContent = '0.00 DH';
+    return;
+  }
+
+  document.getElementById('side-cart-checkout-btn').style.display = 'block';
+
+  let html = '';
+  data.cartItems.forEach(item => {
+    html += `
+      <div class="side-cart-item">
+        <img src="${item.image_main || ''}" alt="${item.product_name}" onerror="this.outerHTML='<div style=\\'width:80px;height:80px;background:#f5f5f5;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;color:#999;\\'><i data-lucide=\\'package\\'></i></div>'; if(window.lucide) window.lucide.createIcons();">
+        <div class="side-cart-item-details">
+          <div>
+            <a href="/product/${item.product_slug}" class="side-cart-item-title">${item.product_name}</a>
+            <div class="side-cart-item-variant">${item.weight} - ${item.flavor}</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div class="side-cart-qty-ctrl">
+              <button class="side-cart-qty-btn" onclick="updateSideCartQty('${item.id}', ${item.quantity - 1})">-</button>
+              <input type="number" class="side-cart-qty-input" value="${item.quantity}" readonly>
+              <button class="side-cart-qty-btn" onclick="updateSideCartQty('${item.id}', ${item.quantity + 1})">+</button>
+            </div>
+            <div class="side-cart-item-price">${(item.price * item.quantity).toFixed(2)} DH</div>
+          </div>
+        </div>
+        <button class="side-cart-remove" onclick="removeSideCartItem('${item.id}')"><i data-lucide="x"></i></button>
+      </div>
+    `;
+  });
+
+  // Render Upsells if available
+  if (data.upsells && data.upsells.length > 0) {
+    html += `<div style="margin-top:24px;border-top:1px solid var(--border);padding-top:16px;">
+      <h4 style="font-size:0.95rem;margin-bottom:12px;color:var(--text-secondary);">Complétez votre objectif :</h4>
+      <div style="display:flex;flex-direction:column;gap:12px;">`;
+    data.upsells.forEach(u => {
+      html += `
+        <div style="display:flex;gap:12px;align-items:center;background:#f9fafb;padding:8px;border-radius:var(--radius);">
+          <img src="${u.image_main || ''}" alt="${u.name}" style="width:50px;height:50px;object-fit:contain;background:#fff;border-radius:4px;">
+          <div style="flex:1;">
+            <a href="/product/${u.slug}" style="font-size:0.85rem;font-weight:600;color:var(--text);display:block;margin-bottom:4px;text-decoration:none;">${u.name}</a>
+            <div style="font-size:0.85rem;color:var(--accent);font-weight:bold;">${u.base_price.toFixed(2)} DH</div>
+          </div>
+          <a href="/product/${u.slug}" style="background:var(--text);color:#fff;border:none;padding:6px 10px;border-radius:4px;font-size:0.75rem;cursor:pointer;text-decoration:none;"><i data-lucide="plus" style="width:14px;height:14px;"></i></a>
+        </div>
+      `;
+    });
+    html += `</div></div>`;
+  }
+
+  body.innerHTML = html;
+
+  // Totals
+  document.getElementById('side-cart-subtotal').textContent = data.subtotal.toFixed(2) + ' DH';
+  if (data.discountAmount > 0) {
+    document.getElementById('side-cart-discount-row').style.display = 'flex';
+    document.getElementById('side-cart-coupon').textContent = data.couponCode;
+    document.getElementById('side-cart-discount').textContent = '- ' + data.discountAmount.toFixed(2) + ' DH';
+  } else {
+    document.getElementById('side-cart-discount-row').style.display = 'none';
+  }
+  document.getElementById('side-cart-total').textContent = data.total.toFixed(2) + ' DH';
+
+  // Shipping Info
+  const shipInfo = document.getElementById('side-cart-shipping-info');
+  shipInfo.style.display = 'block';
+  if (data.newSubtotal >= data.freeThreshold) {
+    shipInfo.innerHTML = `
+      <div style="font-size:0.9rem;color:var(--success);font-weight:600;display:flex;align-items:center;gap:8px;">
+        <i data-lucide="check-circle"></i> <span>Livraison gratuite débloquée !</span>
+      </div>
+      <div class="shipping-progress"><div class="shipping-progress-bar" style="width:100%;"></div></div>
+    `;
+  } else {
+    const missing = data.freeThreshold - data.newSubtotal;
+    const pct = Math.min(100, (data.newSubtotal / data.freeThreshold) * 100);
+    shipInfo.innerHTML = `
+      <div style="font-size:0.85rem;color:var(--text-secondary);">
+        Plus que <strong style="color:var(--accent);">${missing.toFixed(2)} DH</strong> pour la livraison gratuite !
+      </div>
+      <div class="shipping-progress"><div class="shipping-progress-bar" style="width:${pct}%;"></div></div>
+    `;
+  }
+  
+  if (window.lucide) window.lucide.createIcons();
+}
+
+function updateSideCartQty(itemId, newQty) {
+  if (newQty < 1) return removeSideCartItem(itemId);
+  fetch('/cart/update', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ item_id: itemId, quantity: newQty })
+  }).then(r => r.json()).then(d => {
+    if (d.success) fetchSideCart();
+    else alert(d.error);
+  });
+}
+
+function removeSideCartItem(itemId) {
+  fetch('/cart/remove', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ item_id: itemId })
+  }).then(r => r.json()).then(d => {
+    if (d.success) fetchSideCart();
+  });
+}
+</script>

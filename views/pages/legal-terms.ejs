@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<%- include('../partials/header') %>
+<div class="container" style="padding-top: 40px; padding-bottom: 80px;">
+  <h1 style="margin-bottom: 24px; font-family: 'Bebas Neue', sans-serif; letter-spacing: 2px;">Conditions Générales de Vente (CGV)</h1>
+  <div style="background: var(--bg-card); padding: 32px; border-radius: var(--radius); border: 1px solid var(--border); line-height: 1.8; color: var(--text-secondary);">
+    <p><strong>1. Objet</strong><br>
+    Les présentes Conditions Générales de Vente régissent les ventes de compléments alimentaires sportifs sur le site FiveNutrition.</p>
+
+    <p style="margin-top: 16px;"><strong>2. Prix</strong><br>
+    Les prix de nos produits sont indiqués en Dirhams marocains (MAD) toutes taxes comprises (TTC), hors frais de livraison. Les frais de livraison sont calculés lors du passage en caisse.</p>
+
+    <p style="margin-top: 16px;"><strong>3. Commandes</strong><br>
+    Le client peut passer commande directement sur notre site internet. Toute commande vaut acceptation des prix et descriptions des produits disponibles à la vente.</p>
+
+    <p style="margin-top: 16px;"><strong>4. Paiement</strong><br>
+    Le règlement de vos achats s'effectue exclusivement en espèces à la livraison (Cash on Delivery). Le client s'engage à préparer le montant exact lors de la réception.</p>
+
+    <p style="margin-top: 16px;"><strong>5. Livraison</strong><br>
+    La livraison est effectuée partout au Maroc. Les délais moyens sont de 24h à 48h ouvrables. La livraison est offerte à partir d'un certain montant d'achat (voir conditions sur la page d'accueil).</p>
+
+    <p style="margin-top: 16px;"><strong>6. Retours et Remboursements</strong><br>
+    Conformément à la législation en vigueur, les produits nutritionnels ouverts ne peuvent être ni repris ni échangés pour des raisons d'hygiène et de protection de la santé. En cas d'erreur de préparation de notre part, les frais de retour sont à notre charge.</p>
+
+    <p style="margin-top: 16px;"><strong>7. Contact</strong><br>
+    Pour toute question, vous pouvez nous contacter à l'adresse email : <%= settings.store_email || 'contact@fivenutrition.com' %></p>
+  </div>
+</div>
+<%- include('../partials/footer') %>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="FiveNutrition - Boutique de compléments alimentaires sportifs au Maroc">
+  <title><%= typeof title !== 'undefined' ? title : 'FiveNutrition' %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <h1 style="display:none;">Erreur</h1>
+  <%- include('../partials/header') %>
+  <div class="error-page">
+    <div>
+      <h1 style="display:block;font-size:4rem;color:var(--accent);"><%= typeof status !== 'undefined' ? status : (typeof title !== 'undefined' && title === 'Erreur serveur' ? '500' : '404') %></h1>
+      <p><%= typeof message !== 'undefined' ? message : 'Page non trouvée' %></p>
+      <a href="/" class="btn btn-primary">Retour à l'accueil</a>
+    </div>
+  </div>
+  <%- include('../partials/footer') %>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title><%= title %></title><link rel="stylesheet" href="/css/style.css"></head><body>
+<%- include('../partials/header') %>
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <a href="/admin"><i data-lucide="layout-dashboard"></i>  Dashboard</a><a href="/admin/products" class="active"><i data-lucide="package"></i>  Produits</a><a href="/admin/categories"><i data-lucide="tag"></i>  Catégories</a><a href="/admin/orders"><i data-lucide="shopping-cart"></i>  Commandes</a><a href="/admin/customers"><i data-lucide="users"></i>  Clients</a><a href="/admin/coupons"><i data-lucide="ticket"></i>  Codes Promo</a><a href="/admin/reviews"><i data-lucide="star" style="fill:currentColor;"></i> Avis Clients</a>
+    <a href="/admin/settings"><i data-lucide="settings"></i>  Paramètres</a><a href="/" style="margin-top:24px;border-top:1px solid var(--border);padding-top:12px;"><i data-lucide="globe"></i>  Voir la boutique</a>
+  </aside>
+  <main class="admin-content">
+    <a href="/admin/products" style="color:var(--text-muted);font-size:0.9rem;">← Retour aux produits</a>
+    <h1 style="margin-top:12px;"><%= product ? 'Modifier: ' + product.name : '+ Nouveau Produit' %></h1>
+    <% if (typeof error !== 'undefined' && error) { %><div class="alert alert-error"><%= error %></div><% } %>
+    <% if (typeof success !== 'undefined' && success) { %><div class="alert alert-success"><%= success %></div><% } %>
+    
+    <div class="admin-form-card">
+      <h2>Informations du produit</h2>
+      <form method="POST" action="<%= product ? '/admin/products/edit/' + product.id : '/admin/products/add' %>" enctype="multipart/form-data">
+        <div class="form-row">
+          <div class="form-group"><label>Nom du produit *</label><input type="text" name="name" class="form-control" value="<%= product ? product.name : '' %>" required></div>
+          <div class="form-group"><label>Catégorie</label><select name="category_id" class="form-control"><option value="">-- Sélectionner --</option><% categories.forEach(c => { %><option value="<%= c.id %>" <%= product && product.category_id === c.id ? 'selected' : '' %>><%= c.name %></option><% }); %></select></div>
+        </div>
+        <div class="form-group"><label>Description courte</label><input type="text" name="short_description" class="form-control" value="<%= product ? product.short_description || '' : '' %>"></div>
+        <div class="form-group"><label>Description complète</label><textarea name="description" class="form-control" rows="4"><%= product ? product.description || '' : '' %></textarea></div>
+        <div class="form-row">
+          <div class="form-group"><label>Prix Actuel (DH) *</label><input type="number" name="base_price" class="form-control" step="0.01" value="<%= product ? product.base_price : '' %>" required></div>
+          <div class="form-group"><label>Ancien Prix Barré (DH)</label><input type="number" name="compare_price" class="form-control" step="0.01" value="<%= product && product.compare_price ? product.compare_price : '' %>"></div>
+          <div class="form-group"><label>Prix d'Achat (DH)</label><input type="number" name="purchase_price" class="form-control" step="0.01" value="<%= product && product.purchase_price ? product.purchase_price : '' %>"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Image principale</label><input type="file" name="image_main" class="form-control" accept="image/*"><% if(product && product.image_main){%><img src="<%=product.image_main%>" style="width:80px;height:80px;object-fit:cover;border-radius:6px;margin-top:8px;"><%}%></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label><input type="checkbox" name="is_featured" value="1" <%= product && product.is_featured ? 'checked' : '' %>> Produit vedette</label></div>
+          <div class="form-group"><label><input type="checkbox" name="is_active" value="1" <%= !product || product.is_active ? 'checked' : '' %>> Actif</label></div>
+        </div>
+        <button type="submit" class="btn btn-primary"><%= product ? 'Mettre à jour' : 'Créer le produit' %></button>
+        <% if (product) { %>
+          <form method="POST" action="/admin/products/delete/<%= product.id %>" style="display:inline;" onsubmit="return confirm('Supprimer ce produit ?')">
+            <button type="submit" class="btn btn-danger" style="margin-left:8px;">Supprimer</button>
+          </form>
+        <% } %>
+      </form>
+    </div>
+
+    <% if (product) { %>
+    <div class="admin-form-card">
+      <h2>Variantes (Poids / Goûts)</h2>
+      <% if (variants.length > 0) { %>
+      <table class="admin-table" style="margin-bottom:16px; font-size:0.9rem;">
+        <thead><tr><th>Poids</th><th>Goût</th><th>Prix Vente</th><th>Prix Promo</th><th>Prix Achat</th><th>Stock</th><th>Actions</th></tr></thead>
+        <tbody>
+          <% variants.forEach(v => { %>
+          <tr>
+            <td><%= v.weight %></td><td><%= v.flavor || '-' %></td>
+            <td style="font-weight:bold;"><%= v.price.toFixed(2) %> DH</td>
+            <td style="color:var(--text-muted);"><%= v.compare_price ? v.compare_price.toFixed(2) + ' DH' : '-' %></td>
+            <td style="color:var(--text-secondary);"><%= v.purchase_price ? v.purchase_price.toFixed(2) + ' DH' : '-' %></td>
+            <td><%= v.stock %></td>
+            <td>
+              <form method="POST" action="/admin/variants/delete/<%= v.id %>" style="display:inline;" onsubmit="return confirm('Supprimer ?')">
+                <input type="hidden" name="product_id" value="<%= product.id %>">
+                <button type="submit" class="btn btn-sm btn-danger"><i data-lucide="x"></i></button>
+              </form>
+            </td>
+          </tr>
+          <% }); %>
+        </tbody>
+      </table>
+      <% } %>
+      <h3 style="font-size:0.95rem;margin:16px 0 12px;">Ajouter une variante</h3>
+      <form method="POST" action="/admin/variants/add">
+        <input type="hidden" name="product_id" value="<%= product.id %>">
+        <div class="form-row">
+          <div class="form-group"><label>Poids *</label><input type="text" name="weight" class="form-control" placeholder="250g, 500g, 1kg..." required></div>
+          <div class="form-group"><label>Goût</label><input type="text" name="flavor" class="form-control" placeholder="Chocolat, Vanille..."></div>
+          <div class="form-group"><label>Stock *</label><input type="number" name="stock" class="form-control" value="0" required></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Prix Actuel (DH) *</label><input type="number" name="price" class="form-control" step="0.01" placeholder="Prix payé par le client" required></div>
+          <div class="form-group"><label>Ancien Prix Barré (DH)</label><input type="number" name="compare_price" class="form-control" step="0.01" placeholder="Sera affiché barré"></div>
+          <div class="form-group"><label>Prix d'Achat (DH)</label><input type="number" name="purchase_price" class="form-control" step="0.01" placeholder="Pour l'analyse de marge"></div>
+        </div>
+        <button type="submit" class="btn btn-secondary">+ Ajouter la variante</button>
+      </form>
+    </div>
+
+    <div class="admin-form-card">
+      <h2>Images supplémentaires</h2>
+      <% if (images.length > 0) { %>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
+        <% images.forEach(img => { %>
+        <div style="position:relative;">
+          <img src="<%= img.image_path %>" style="width:100px;height:100px;object-fit:cover;border-radius:8px;border:1px solid var(--border);">
+          <form method="POST" action="/admin/images/delete/<%= img.id %>" style="position:absolute;top:-6px;right:-6px;">
+            <input type="hidden" name="product_id" value="<%= product.id %>">
+            <button type="submit" class="btn btn-sm btn-danger" style="padding:2px 6px;font-size:0.7rem;">✕</button>
+          </form>
+        </div>
+        <% }); %>
+      </div>
+      <% } %>
+      <form method="POST" action="/admin/products/<%= product.id %>/images" enctype="multipart/form-data" style="display:flex;gap:12px;align-items:end;">
+        <div class="form-group" style="flex:1;margin:0;"><input type="file" name="image" class="form-control" accept="image/*" required></div>
+        <button type="submit" class="btn btn-secondary">Upload</button>
+      </form>
+    </div>
+    <% } %>
+  </main>
+</div>
+</body></html>

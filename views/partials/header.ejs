@@ -1,0 +1,117 @@
+<div class="top-bar" style="background:var(--accent);padding:8px 0;text-align:center;font-size:0.8rem;font-weight:600;color:#fff;letter-spacing:0.5px;">
+  <i data-lucide="truck" style="display:inline;vertical-align:-3px;margin-right:4px;width:1.2em;height:1.2em;"></i> Livraison partout au Maroc • Paiement à la livraison
+</div>
+<header class="header">
+  <div class="header-inner">
+    <a href="/" class="logo">FIVE<span style="color:#fff;">NUTRITION</span></a>
+    <button class="mobile-toggle" onclick="document.querySelector('.nav').classList.toggle('open')"><i data-lucide="menu"></i></button>
+    <nav class="nav">
+      <a href="/">Accueil</a>
+      <a href="/shop">Boutique</a>
+      <% if (user && user.role === 'admin') { %>
+        <a href="/admin">Admin</a>
+      <% } %>
+    </nav>
+    <div class="header-actions">
+      <div class="search-container" style="position:relative; margin-right:16px; display:flex; align-items:center;">
+        <span style="position:absolute; left:12px; color:var(--text-muted);"><i data-lucide="search"></i></span>
+        <input type="text" id="predictive-search" placeholder="Rechercher..." style="width:220px; padding:8px 12px 8px 36px; font-size:0.9rem; border-radius:20px; border:1px solid var(--border); background:var(--bg-card); color:var(--text-primary); outline:none;" autocomplete="off">
+        <div id="search-results" style="position:absolute; top:calc(100% + 8px); right:0; width:350px; background:var(--bg-primary); border:1px solid var(--border); border-radius:var(--radius); box-shadow:0 10px 30px rgba(0,0,0,0.2); z-index:10000; display:none; max-height:450px; overflow-y:auto; display:none; flex-direction:column;">
+          <!-- Results injected here -->
+        </div>
+      </div>
+      <a href="/cart" class="cart-icon" onclick="event.preventDefault(); openSideCart();"><i data-lucide="shopping-cart"></i><span class="cart-badge" id="cart-badge" style="<%= cartCount > 0 ? '' : 'display:none;' %>"><%= cartCount %></span></a>
+      <% if (user) { %>
+        <a href="/profile" class="btn btn-sm btn-secondary"><%= user.first_name %></a>
+        <a href="/logout" class="btn btn-sm btn-outline">Déconnexion</a>
+      <% } else { %>
+        <a href="/login" class="btn btn-sm btn-secondary">Connexion</a>
+        <a href="/register" class="btn btn-sm btn-primary">Inscription</a>
+      <% } %>
+    </div>
+  </div>
+</header>
+<% if (!user) { %>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const match = document.cookie.match(new RegExp('(^| )guest_cart=([^;]+)'));
+  if (match) {
+    try {
+      const cart = JSON.parse(decodeURIComponent(match[2]));
+      const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+      if (count > 0) {
+        const badge = document.getElementById('cart-badge');
+        if (badge) {
+          badge.textContent = count;
+          badge.style.display = 'flex';
+        }
+      }
+    } catch(e) {}
+  }
+});
+</script>
+<% } %>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const searchInput = document.getElementById('predictive-search');
+  const searchResults = document.getElementById('search-results');
+  let searchTimeout;
+
+  if (searchInput && searchResults) {
+    searchInput.addEventListener('input', (e) => {
+      const q = e.target.value.trim();
+      clearTimeout(searchTimeout);
+
+      if (q.length < 2) {
+        searchResults.style.display = 'none';
+        return;
+      }
+
+      searchTimeout = setTimeout(() => {
+        fetch('/api/search?q=' + encodeURIComponent(q))
+          .then(r => r.json())
+          .then(data => {
+            if (data.products && data.products.length > 0) {
+              let html = '';
+              data.products.forEach(p => {
+                const img = p.image_main ? `<img src="${p.image_main}" style="width:50px;height:50px;object-fit:cover;border-radius:4px;margin-right:12px;">` : `<div style="width:50px;height:50px;background:#333;border-radius:4px;margin-right:12px;display:flex;align-items:center;justify-content:center;color:#fff;"><i data-lucide="package"></i></div>`;
+                html += `
+                  <a href="/product/${p.slug}" style="display:flex;align-items:center;padding:12px;border-bottom:1px solid var(--border);text-decoration:none;color:var(--text-primary);transition:background 0.2s;">
+                    ${img}
+                    <div style="flex:1;">
+                      <div style="font-weight:600;font-size:0.9rem;margin-bottom:4px;">${p.name}</div>
+                      <div style="font-size:0.8rem;color:var(--accent);font-weight:700;">${p.min_price ? p.min_price.toFixed(2) : p.base_price.toFixed(2)} DH</div>
+                    </div>
+                  </a>
+                `;
+              });
+              html += `<a href="/shop?search=${encodeURIComponent(q)}" style="display:block;padding:12px;text-align:center;color:var(--accent);font-size:0.85rem;font-weight:600;text-decoration:none;background:rgba(255,81,0,0.05);">Voir tous les résultats</a>`;
+              searchResults.innerHTML = html;
+              searchResults.style.display = 'flex';
+              if (window.lucide) window.lucide.createIcons();
+            } else {
+              searchResults.innerHTML = `<div style="padding:20px;text-align:center;color:var(--text-muted);font-size:0.9rem;">Aucun produit trouvé pour "${q}"</div>`;
+              searchResults.style.display = 'flex';
+            }
+          })
+          .catch(err => console.error('Search error:', err));
+      }, 300); // 300ms debounce
+    });
+
+    // Close on click outside
+    document.addEventListener('click', (e) => {
+      if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
+        searchResults.style.display = 'none';
+      }
+    });
+    
+    // Show again on focus if query exists
+    searchInput.addEventListener('focus', () => {
+      if (searchInput.value.trim().length >= 2 && searchResults.innerHTML.trim() !== '') {
+        searchResults.style.display = 'flex';
+      }
+    });
+  }
+});
+</script>

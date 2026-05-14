@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title><%= title %></title><link rel="stylesheet" href="/css/style.css"></head><body>
+<%- include('../partials/header') %>
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <a href="/admin"><i data-lucide="layout-dashboard"></i>  Dashboard</a><a href="/admin/products" class="active"><i data-lucide="package"></i>  Produits</a><a href="/admin/categories"><i data-lucide="tag"></i>  Catégories</a><a href="/admin/orders"><i data-lucide="shopping-cart"></i>  Commandes</a><a href="/admin/customers"><i data-lucide="users"></i>  Clients</a><a href="/admin/coupons"><i data-lucide="ticket"></i>  Codes Promo</a><a href="/admin/reviews"><i data-lucide="star" style="fill:currentColor;"></i> Avis Clients</a>
+    <a href="/admin/settings"><i data-lucide="settings"></i>  Paramètres</a><a href="/" style="margin-top:24px;border-top:1px solid var(--border);padding-top:12px;"><i data-lucide="globe"></i>  Voir la boutique</a>
+  </aside>
+  <main class="admin-content">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+      <h1><i data-lucide="package"></i>  Produits</h1>
+      <a href="/admin/products/add" class="btn btn-primary">+ Ajouter un produit</a>
+    </div>
+    <table class="admin-table">
+      <thead><tr><th>Image</th><th>Nom</th><th>Catégorie</th><th>Prix de base</th><th>Variantes</th><th>Stock</th><th>Statut</th><th>Actions</th></tr></thead>
+      <tbody>
+        <% products.forEach(p => { %>
+        <tr>
+          <td><div style="width:50px;height:50px;background:var(--bg-secondary);border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;"><% if(p.image_main){%><img src="<%=p.image_main%>" style="width:100%;height:100%;object-fit:cover;"><%}else{%><i data-lucide="package"></i> <%}%></div></td>
+          <td><strong><%= p.name %></strong></td>
+          <td><%= p.category_name || '-' %></td>
+          <td><%= p.base_price.toFixed(2) %> DH</td>
+          <td><%= p.variant_count %></td>
+          <td><%= p.total_stock %></td>
+          <td><span class="status-badge <%= p.is_active ? 'status-confirmed' : 'status-cancelled' %>"><%= p.is_active ? 'Actif' : 'Inactif' %></span></td>
+          <td><a href="/admin/products/edit/<%= p.id %>" class="btn btn-sm btn-secondary">Modifier</a></td>
+        </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </main>
+</div>
+</body></html>

@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title><%= title %></title><link rel="stylesheet" href="/css/style.css"></head><body>
+<%- include('../partials/header') %>
+<div class="container orders-list">
+  <h1 style="font-size:1.5rem;margin-bottom:24px;"><i data-lucide="package"></i>  Mes Commandes</h1>
+  <% if (orders.length === 0) { %>
+    <div class="empty-cart"><div class="icon"><i data-lucide="package"></i> </div><p>Aucune commande pour le moment</p><a href="/shop" class="btn btn-primary" style="margin-top:16px;">Découvrir nos produits</a></div>
+  <% } else { orders.forEach(o => { %>
+    <a href="/orders/<%= o.order_number %>" class="order-card">
+      <div><strong><%= o.order_number %></strong><br><small style="color:var(--text-muted);"><%= new Date(o.created_at).toLocaleDateString('fr-FR') %></small></div>
+      <span class="status-badge status-<%= o.status %>"><%= o.status %></span>
+      <div style="font-weight:700;color:var(--accent);"><%= o.total_amount.toFixed(2) %> DH</div>
+    </a>
+  <% }); } %>
+</div>
+<%- include('../partials/footer') %>
+</body></html>

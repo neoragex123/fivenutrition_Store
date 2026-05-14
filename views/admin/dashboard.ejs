@@ -1,0 +1,61 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title><%= title %></title><link rel="stylesheet" href="/css/style.css"></head><body>
+<%- include('../partials/header') %>
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <a href="/admin" class="<%= title.includes('Dashboard') ? 'active' : '' %>"><i data-lucide="layout-dashboard"></i>  Dashboard</a>
+    <a href="/admin/products" class="<%= title.includes('Produit') ? 'active' : '' %>"><i data-lucide="package"></i>  Produits</a>
+    <a href="/admin/categories" class="<%= title.includes('Catégor') ? 'active' : '' %>"><i data-lucide="tag"></i>  Catégories</a>
+    <a href="/admin/orders" class="<%= title.includes('Commande') ? 'active' : '' %>"><i data-lucide="shopping-cart"></i>  Commandes</a>
+    <a href="/admin/customers" class="<%= title.includes('Client') ? 'active' : '' %>"><i data-lucide="users"></i>  Clients</a>
+    <a href="/admin/newsletters" class="<%= title.includes('Newsletter') ? 'active' : '' %>"><i data-lucide="mail"></i>  Newsletter</a>
+    <a href="/admin/settings" class="<%= title.includes('Paramètre') ? 'active' : '' %>"><i data-lucide="settings"></i>  Paramètres</a>
+    <a href="/" style="margin-top:24px;border-top:1px solid var(--border);padding-top:12px;"><i data-lucide="globe"></i>  Voir la boutique</a>
+  </aside>
+  <main class="admin-content">
+    <h1><i data-lucide="layout-dashboard"></i>  Tableau de bord</h1>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="label">Produits</div><div class="value"><%= stats.totalProducts %></div></div>
+      <div class="stat-card"><div class="label">Commandes</div><div class="value orange"><%= stats.totalOrders %></div></div>
+      <div class="stat-card"><div class="label">Clients</div><div class="value"><%= stats.totalClients %></div></div>
+      <div class="stat-card"><div class="label">Revenus totaux</div><div class="value green"><%= stats.totalRevenue.toFixed(2) %> DH</div></div>
+      <div class="stat-card"><div class="label">Marge Nette (Globale)</div><div class="value" style="color:var(--primary);"><%= stats.totalProfit.toFixed(2) %> DH</div></div>
+      <div class="stat-card"><div class="label">Revenus ce mois</div><div class="value green"><%= stats.monthlyRevenue.toFixed(2) %> DH</div></div>
+      <div class="stat-card"><div class="label">Marge Nette (Ce mois)</div><div class="value" style="color:var(--primary);"><%= stats.monthlyProfit.toFixed(2) %> DH</div></div>
+      <div class="stat-card"><div class="label">En attente</div><div class="value orange"><%= stats.pendingOrders %></div></div>
+    </div>
+    <% if (stats.lowStock && stats.lowStock.length > 0) { %>
+      <div class="admin-form-card" style="border-color:var(--danger);background:rgba(230,57,70,0.02);">
+        <h2 style="color:var(--danger);">⚠️ Alertes de Stock Faible</h2>
+        <ul style="list-style:none;">
+          <% stats.lowStock.forEach(item => { %>
+            <li style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;">
+              <span><a href="/admin/products/edit/<%= item.product_id %>" style="font-weight:600;color:var(--text-primary);"><%= item.product_name %></a> (<%= item.weight %> - <%= item.flavor %>)</span>
+              <span style="color:var(--danger);font-weight:700;"><%= item.stock === 0 ? 'Rupture' : item.stock + ' en stock' %></span>
+            </li>
+          <% }); %>
+        </ul>
+      </div>
+    <% } %>
+
+    <div class="admin-form-card">
+      <h2>Dernières commandes</h2>
+      <% if (stats.recentOrders.length === 0) { %><p style="color:var(--text-muted);">Aucune commande</p>
+      <% } else { %>
+      <table class="admin-table">
+        <thead><tr><th>N°</th><th>Client</th><th>Total</th><th>Statut</th><th>Date</th></tr></thead>
+        <tbody>
+          <% stats.recentOrders.forEach(o => { %>
+          <tr onclick="location.href='/admin/orders/<%= o.id %>'" style="cursor:pointer;">
+            <td><%= o.order_number %></td><td><%= o.first_name %> <%= o.last_name %></td>
+            <td style="font-weight:600;color:var(--accent);"><%= o.total_amount.toFixed(2) %> DH</td>
+            <td><span class="status-badge status-<%= o.status %>"><%= o.status %></span></td>
+            <td><%= new Date(o.created_at).toLocaleDateString('fr-FR') %></td>
+          </tr>
+          <% }); %>
+        </tbody>
+      </table>
+      <% } %>
+    </div>
+  </main>
+</div>
+</body></html>

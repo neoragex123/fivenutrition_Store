@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title><%= title %></title><link rel="stylesheet" href="/css/style.css"></head><body>
+<%- include('../partials/header') %>
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <a href="/admin"><i data-lucide="layout-dashboard"></i>  Dashboard</a><a href="/admin/products"><i data-lucide="package"></i>  Produits</a><a href="/admin/categories"><i data-lucide="tag"></i>  Catégories</a><a href="/admin/orders"><i data-lucide="shopping-cart"></i>  Commandes</a><a href="/admin/customers" class="active"><i data-lucide="users"></i>  Clients</a><a href="/admin/coupons"><i data-lucide="ticket"></i>  Codes Promo</a><a href="/admin/reviews"><i data-lucide="star" style="fill:currentColor;"></i> Avis Clients</a>
+    <a href="/admin/settings"><i data-lucide="settings"></i>  Paramètres</a><a href="/" style="margin-top:24px;border-top:1px solid var(--border);padding-top:12px;"><i data-lucide="globe"></i>  Voir la boutique</a>
+  </aside>
+  <main class="admin-content">
+    <h1><i data-lucide="users"></i>  Clients</h1>
+    <table class="admin-table">
+      <thead><tr><th>Nom</th><th>Email</th><th>Téléphone</th><th>Ville</th><th>Commandes</th><th>Total dépensé</th><th>Inscrit le</th></tr></thead>
+      <tbody>
+        <% customers.forEach(c => { %>
+        <tr>
+          <td><strong><%= c.first_name %> <%= c.last_name %></strong></td>
+          <td><%= c.email %></td>
+          <td><%= c.phone || '-' %></td>
+          <td><%= c.city || '-' %></td>
+          <td><%= c.order_count %></td>
+          <td style="font-weight:600;color:var(--accent);"><%= c.total_spent.toFixed(2) %> DH</td>
+          <td><%= new Date(c.created_at).toLocaleDateString('fr-FR') %></td>
+        </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </main>
+</div>
+</body></html>

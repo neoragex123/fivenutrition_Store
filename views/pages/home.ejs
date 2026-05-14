@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>
+    <%= title %>
+  </title>
+  <meta name="description"
+    content="FiveNutrition - Compléments alimentaires sportifs au Maroc. Protéines, BCAA, Créatine. Livraison partout au Maroc.">
+  <meta name="keywords" content="fivenutrition, compléments alimentaires, musculation, protéines, whey maroc, créatine maroc, livraison">
+  
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="<%= title %>">
+  <meta property="og:description" content="FiveNutrition - Protéines, BCAA, Créatine. Livraison partout au Maroc. Paiement à la livraison.">
+  <meta property="og:url" content="<%= settings?.site_url || 'https://fivenutrition.com' %>">
+  
+  <link rel="stylesheet" href="/css/style.css?v=<%= Date.now() %>">
+</head>
+
+<body>
+  <%- include('../partials/header') %>
+
+    <section class="hero">
+      <div class="container">
+        <p
+          style="text-transform:uppercase;letter-spacing:4px;font-size:0.85rem;color:var(--accent);margin-bottom:12px;font-weight:600;">
+          NUTRITION & PERFORMANCE</p>
+        <h1>COMPLÉMENTS <span>ALIMENTAIRES</span> SPORTIFS</h1>
+        <p>Protéines, BCAA, Créatine et plus encore. Livraison partout au Maroc. Paiement à la livraison.</p>
+        <a href="/shop" class="btn btn-primary btn-lg" style="text-transform:uppercase;letter-spacing:1px;">Découvrir la
+          Boutique →</a>
+      </div>
+    </section>
+
+    <!-- Categories Grid -->
+    <section class="section">
+      <div class="container">
+        <div style="text-align:center;margin-bottom:32px;">
+          <h2 class="section-title"
+            style="font-family:'Bebas Neue',sans-serif;font-size:2.2rem;letter-spacing:2px;text-transform:uppercase;">
+            NOS <span style="color:var(--accent)">CATÉGORIES</span></h2>
+          <p class="section-subtitle">Trouvez le complément qu'il vous faut</p>
+        </div>
+        <div class="categories-grid">
+          <% const icons=['🥛','⚡','🔥','💥','🧬','💊','🥜','🏋️']; %>
+            <% categories.forEach((cat, i)=> { %>
+              <a href="/shop?category=<%= cat.slug %>" class="category-card">
+                <div class="cat-icon">
+                  <%= icons[i] || '<i data-lucide="package"></i> ' %>
+                </div>
+                <h3>
+                  <%= cat.name %>
+                </h3>
+                <p>
+                  <%= cat.product_count %> produit<%= cat.product_count> 1 ? 's' : '' %>
+                </p>
+              </a>
+              <% }); %>
+        </div>
+      </div>
+    </section>
+
+    <!-- Product Sliders by Category -->
+    <% productsByCategory.forEach((group, idx)=> { %>
+      <section class="category-slider-section">
+        <div class="container">
+    <div class="slider-header">
+      <h2><span><%= group.category.name %></span></h2>
+      <div style="display:flex;align-items:center;gap:16px;">
+        <a href="/shop?category=<%= group.category.slug %>">Voir tout →</a>
+        <div class="slider-nav">
+          <button class="slider-btn" onclick="slideLeft('slider-<%= idx %>')">◀</button>
+          <button class="slider-btn" onclick="slideRight('slider-<%= idx %>')">▶</button>
+        </div>
+      </div>
+    </div>
+    <div class="product-slider" id="slider-<%= idx %>">
+      <% group.products.forEach(p => { %>
+        <a href="/product/<%= p.slug %>" class="product-card">
+          <div class="product-card-img">
+            <% if (p.image_main) { %>
+              <img src="<%= p.image_main %>" alt="<%= p.name %>">
+            <% } else { %>
+              <span class="placeholder-icon"><i data-lucide="package"></i> </span>
+            <% } %>
+          </div>
+          <div class="product-card-body">
+            <% if (p.category_name) { %><div class="product-card-category"><%= p.category_name %></div><% } %>
+            <div class="product-card-title"><%= p.name %></div>
+            <div class="product-card-price">
+              <%= p.min_price ? p.min_price.toFixed(2) : p.base_price.toFixed(2) %> DH
+              <% if (p.min_price && p.max_price && p.min_price !== p.max_price) { %>
+                <span style="font-size:0.8rem;color:var(--text-muted);font-weight:400;">- <%= p.max_price.toFixed(2) %> DH</span>
+              <% } %>
+            </div>
+          </div>
+        </a>
+      <% }); %>
+    </div>
+  </div>
+</section>
+<% }); %>
+
+        <% if (featuredProducts.length> 0) { %>
+          <section class="section" style="background:var(--bg-secondary);">
+            <div class="container">
+              <div style="text-align:center;margin-bottom:32px;">
+                <h2 class="section-title"
+                  style="font-family:'Bebas Neue',sans-serif;font-size:2.2rem;letter-spacing:2px;text-transform:uppercase;">
+                  PRODUITS <span style="color:var(--accent)">VEDETTES</span></h2>
+                <p class="section-subtitle">Nos best-sellers sélectionnés pour vous</p>
+              </div>
+              <div class="product-grid">
+                <% featuredProducts.forEach(p=> { %>
+                  <a href="/product/<%= p.slug %>" class="product-card">
+                    <div class="product-card-img">
+                      <% if (p.image_main) { %>
+                        <img src="<%= p.image_main %>" alt="<%= p.name %>">
+                        <% } else { %>
+                          <span class="placeholder-icon"><i data-lucide="package"></i> </span>
+                          <% } %>
+                            <span class="product-badge">Vedette</span>
+                    </div>
+                    <div class="product-card-body">
+                      <% if (p.category_name) { %>
+                        <div class="product-card-category">
+                          <%= p.category_name %>
+                        </div>
+                        <% } %>
+                          <div class="product-card-title">
+                            <%= p.name %>
+                          </div>
+                          <div class="product-card-price">
+                            <%= p.min_price ? p.min_price.toFixed(2) : p.base_price.toFixed(2) %> DH
+                          </div>
+                    </div>
+                  </a>
+                  <% }); %>
+              </div>
+            </div>
+          </section>
+          <% } %>
+
+            <!-- Why Choose Us -->
+            <section class="section" style="border-top:1px solid var(--border);">
+              <div class="container" style="text-align:center;">
+                <h2 class="section-title"
+                  style="font-family:'Bebas Neue',sans-serif;font-size:2.2rem;letter-spacing:2px;text-transform:uppercase;">
+                  POURQUOI <span style="color:var(--accent)">NOUS CHOISIR</span></h2>
+                <p class="section-subtitle">Livraison gratuite à partir de <%= settings.free_shipping_threshold || 500
+                    %> DH</p>
+                <div
+                  style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:32px;margin-top:40px;">
+                  <div
+                    style="padding:32px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);">
+                    <div
+                      style="width:60px;height:60px;border-radius:50%;background:rgba(230,57,70,0.1);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:1.5rem;">
+                      💰</div>
+                    <h3 style="font-size:1.05rem;margin-bottom:6px;font-weight:700;">Paiement à la livraison</h3>
+                    <p style="font-size:0.85rem;color:var(--text-muted);line-height:1.6;">Payez en cash à la réception
+                    </p>
+                  </div>
+                  <div
+                    style="padding:32px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);">
+                    <div
+                      style="width:60px;height:60px;border-radius:50%;background:rgba(230,57,70,0.1);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:1.5rem;">
+                      🚀</div>
+                    <h3 style="font-size:1.05rem;margin-bottom:6px;font-weight:700;">Livraison Rapide</h3>
+                    <p style="font-size:0.85rem;color:var(--text-muted);line-height:1.6;">Expédition sous 24-48h</p>
+                  </div>
+                  <div
+                    style="padding:32px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);">
+                    <div
+                      style="width:60px;height:60px;border-radius:50%;background:rgba(230,57,70,0.1);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:1.5rem;">
+                      <i data-lucide="check-circle"></i></div>
+                    <h3 style="font-size:1.05rem;margin-bottom:6px;font-weight:700;">Produits Authentiques</h3>
+                    <p style="font-size:0.85rem;color:var(--text-muted);line-height:1.6;">100% originaux et certifiés
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <script>
+              function getScrollAmount(el) {
+                const card = el.querySelector('.product-card');
+                return card ? card.offsetWidth + 20 : 250;
+              }
+
+              function slideLeft(id) {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.scrollBy({ left: -getScrollAmount(el), behavior: 'smooth' });
+              }
+
+              function slideRight(id) {
+                const el = document.getElementById(id);
+                if (!el) return;
+                if (el.scrollLeft + el.clientWidth >= el.scrollWidth - 10) {
+                  el.scrollTo({ left: 0, behavior: 'smooth' });
+                } else {
+                  el.scrollBy({ left: getScrollAmount(el), behavior: 'smooth' });
+                }
+              }
+
+              document.addEventListener('DOMContentLoaded', () => {
+                const sliders = document.querySelectorAll('.product-slider');
+                const intervals = {};
+
+                sliders.forEach(slider => {
+                  const id = slider.id;
+                  
+                  const startAutoSlide = () => {
+                    if (!intervals[id]) {
+                      intervals[id] = setInterval(() => slideRight(id), 3000);
+                    }
+                  };
+
+                  const stopAutoSlide = () => {
+                    if (intervals[id]) {
+                      clearInterval(intervals[id]);
+                      intervals[id] = null;
+                    }
+                  };
+
+                  startAutoSlide();
+
+                  slider.addEventListener('mouseenter', stopAutoSlide);
+                  slider.addEventListener('mouseleave', startAutoSlide);
+                  slider.addEventListener('touchstart', stopAutoSlide, { passive: true });
+                  slider.addEventListener('touchend', startAutoSlide, { passive: true });
+                });
+              });
+            </script>
+
+            <%- include('../partials/footer') %>
+</body>
+
+</html>

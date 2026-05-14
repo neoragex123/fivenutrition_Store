@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title><%= title %></title>
+  
+  <meta name="description" content="Découvrez notre vaste sélection de compléments alimentaires sportifs. Protéines, Créatine, BCAA et vitamines au Maroc.">
+  <meta name="keywords" content="boutique fitness, compléments sportifs, protéines, whey maroc, musculation, FiveNutrition">
+  
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="<%= title %>">
+  <meta property="og:description" content="Découvrez notre vaste sélection de compléments alimentaires sportifs au Maroc.">
+  <meta property="og:url" content="<%= settings?.site_url || 'https://fivenutrition.com' %>/shop">
+  
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<%- include('../partials/header') %>
+<div class="container">
+  <div class="shop-layout">
+    <aside class="shop-sidebar">
+      <h3>Catégories</h3>
+      <a href="/shop" class="filter-link <%= !currentCategory ? 'active' : '' %>">Toutes les catégories</a>
+      <% categories.forEach(c => { %>
+        <a href="/shop?category=<%= c.slug %>" class="filter-link <%= currentCategory === c.slug ? 'active' : '' %>"><%= c.name %> (<%= c.product_count %>)</a>
+      <% }); %>
+      <div style="margin-top:24px;">
+        <h3>Rechercher</h3>
+        <form method="GET" action="/shop" id="filter-form">
+          <% if (currentCategory) { %><input type="hidden" name="category" value="<%= currentCategory %>"><% } %>
+          <input type="text" name="search" class="form-control" placeholder="Rechercher..." value="<%= searchQuery %>">
+          
+          <div style="margin-top:24px;">
+            <h3 style="font-size:1rem;margin-bottom:12px;border-bottom:1px solid var(--border);padding-bottom:8px;">Objectif</h3>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <label style="font-size:0.9rem;cursor:pointer;"><input type="radio" name="objective" value="" onchange="document.getElementById('filter-form').submit()" <%= !currentObjective ? 'checked' : '' %>> Tous les objectifs</label>
+              <label style="font-size:0.9rem;cursor:pointer;"><input type="radio" name="objective" value="prise-masse" onchange="document.getElementById('filter-form').submit()" <%= currentObjective === 'prise-masse' ? 'checked' : '' %>> Prise de masse</label>
+              <label style="font-size:0.9rem;cursor:pointer;"><input type="radio" name="objective" value="seche" onchange="document.getElementById('filter-form').submit()" <%= currentObjective === 'seche' ? 'checked' : '' %>> Sèche & Perte de poids</label>
+              <label style="font-size:0.9rem;cursor:pointer;"><input type="radio" name="objective" value="performance" onchange="document.getElementById('filter-form').submit()" <%= currentObjective === 'performance' ? 'checked' : '' %>> Énergie & Performance</label>
+              <label style="font-size:0.9rem;cursor:pointer;"><input type="radio" name="objective" value="recuperation" onchange="document.getElementById('filter-form').submit()" <%= currentObjective === 'recuperation' ? 'checked' : '' %>> Récupération</label>
+            </div>
+          </div>
+        </form>
+      </div>
+    </aside>
+    <div>
+      <div class="shop-header">
+        <span class="results"><%= total %> produit<%= total > 1 ? 's' : '' %> trouvé<%= total > 1 ? 's' : '' %></span>
+        <select class="sort-select" onchange="window.location.href='/shop?category=<%= currentCategory %>&search=<%= searchQuery %>&objective=<%= currentObjective %>&sort='+this.value">
+          <option value="" <%= !currentSort ? 'selected' : '' %>>Trier par</option>
+          <option value="price_asc" <%= currentSort==='price_asc' ? 'selected' : '' %>>Prix croissant</option>
+          <option value="price_desc" <%= currentSort==='price_desc' ? 'selected' : '' %>>Prix décroissant</option>
+          <option value="name_asc" <%= currentSort==='name_asc' ? 'selected' : '' %>>Nom A-Z</option>
+          <option value="name_desc" <%= currentSort==='name_desc' ? 'selected' : '' %>>Nom Z-A</option>
+        </select>
+      </div>
+      <% if (products.length === 0) { %>
+        <div class="empty-cart"><div class="icon"><i data-lucide="search"></i></div><p>Aucun produit trouvé</p></div>
+      <% } else { %>
+        <div class="product-grid">
+          <% products.forEach(p => { %>
+            <div class="product-card" style="position:relative;">
+              <button onclick="toggleWishlist(<%= p.id %>, this)" style="position:absolute;top:10px;right:10px;background:rgba(255,255,255,0.9);border:none;border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow);cursor:pointer;z-index:10;color:var(--text-muted);"><i data-lucide="heart"></i></button>
+              <a href="/product/<%= p.slug %>" style="text-decoration:none;color:inherit;display:block;">
+                <div class="product-card-img">
+                  <% if (p.image_main) { %><img src="<%= p.image_main %>" alt="<%= p.name %>"><% } else { %><span class="placeholder-icon"><i data-lucide="package"></i> </span><% } %>
+                </div>
+              <div class="product-card-body">
+                <% if (p.category_name) { %><div class="product-card-category"><%= p.category_name %></div><% } %>
+                <div class="product-card-title"><%= p.name %></div>
+                <div class="product-card-price"><%= p.min_price ? p.min_price.toFixed(2) : p.base_price.toFixed(2) %> DH
+                  <% if (p.min_price && p.max_price && p.min_price !== p.max_price) { %><span style="font-size:0.8rem;color:var(--text-muted);font-weight:400;">- <%= p.max_price.toFixed(2) %> DH</span><% } %>
+                </div>
+              </div>
+            </a>
+          </div>
+          <% }); %>
+        </div>
+        <% if (totalPages > 1) { %>
+          <div class="pagination">
+            <% for (let i = 1; i <= totalPages; i++) { %>
+              <a href="/shop?category=<%= currentCategory %>&search=<%= searchQuery %>&sort=<%= currentSort %>&page=<%= i %>" class="<%= i === currentPage ? 'active' : '' %>"><%= i %></a>
+            <% } %>
+          </div>
+        <% } %>
+      <% } %>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>
+</body></html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<%- include('../partials/header') %>
+
+<div class="container" style="padding-top: 40px; padding-bottom: 80px; min-height: 60vh;">
+  <h1 style="margin-bottom: 24px; font-family: 'Bebas Neue', sans-serif; letter-spacing: 2px;">Ma Liste d'Envies ❤️</h1>
+  
+  <% if (products.length === 0) { %>
+    <div class="empty-cart">
+      <div class="icon"><i data-lucide="heart"></i></div>
+      <h2>Votre liste d'envies est vide</h2>
+      <p style="margin-bottom: 24px;">Explorez notre boutique pour trouver vos produits préférés !</p>
+      <a href="/shop" class="btn btn-primary">Continuer mes achats</a>
+    </div>
+  <% } else { %>
+    <div class="product-grid">
+      <% products.forEach(p => { %>
+        <div class="product-card" style="position:relative;">
+          <button onclick="toggleWishlist(<%= p.id %>, this)" style="position:absolute;top:10px;right:10px;background:#fff;border:none;border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow);cursor:pointer;z-index:10;color:var(--danger);"><i data-lucide="heart" style="fill:currentColor;"></i></button>
+          <a href="/product/<%= p.slug %>" style="text-decoration:none;color:inherit;display:block;">
+            <div class="product-card-img">
+              <% if (p.image_main) { %><img src="<%= p.image_main %>" alt="<%= p.name %>"><% } else { %><span class="placeholder-icon"><i data-lucide="package"></i> </span><% } %>
+            </div>
+            <div class="product-card-body">
+              <% if (p.category_name) { %><div class="product-card-category"><%= p.category_name %></div><% } %>
+              <div class="product-card-title"><%= p.name %></div>
+              <div class="product-card-price"><%= p.min_price ? p.min_price.toFixed(2) : p.base_price.toFixed(2) %> DH
+                <% if (p.min_price && p.max_price && p.min_price !== p.max_price) { %><span style="font-size:0.8rem;color:var(--text-muted);font-weight:400;">- <%= p.max_price.toFixed(2) %> DH</span><% } %>
+              </div>
+            </div>
+          </a>
+        </div>
+      <% }); %>
+    </div>
+  <% } %>
+</div>
+
+<script>
+function toggleWishlist(productId, btn) {
+  fetch('/wishlist/toggle', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ product_id: productId })
+  }).then(r => r.json()).then(data => {
+    if (data.success) {
+      if (!data.added) {
+        btn.closest('.product-card').remove();
+        if (document.querySelectorAll('.product-card').length === 0) {
+          window.location.reload();
+        }
+      }
+    }
+  });
+}
+</script>
+
+<%- include('../partials/footer') %>
+</body>
+</html>

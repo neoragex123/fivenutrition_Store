@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title><%= title %></title>
+  
+  <!-- SEO Basics -->
+  <meta name="description" content="<%= product.short_description ? product.short_description.replace(/"/g, '&quot;') : 'Achetez ' + product.name + ' sur FiveNutrition. Compléments sportifs de haute qualité.' %>">
+  <meta name="keywords" content="<%= product.name %>, compléments sportifs, <%= product.category_name || 'fitness' %>, maroc, musculation, nutrition">
+  
+  <!-- Open Graph / Facebook / WhatsApp -->
+  <meta property="og:type" content="product">
+  <meta property="og:title" content="<%= product.name %> | FiveNutrition">
+  <meta property="og:description" content="<%= product.short_description || 'Découvrez nos compléments alimentaires sur FiveNutrition.' %>">
+  <meta property="og:url" content="<%= settings?.site_url || 'https://fivenutrition.com' %>/product/<%= product.slug %>">
+  <% if (product.image_main) { %>
+  <meta property="og:image" content="<%= settings?.site_url || 'https://fivenutrition.com' %><%= product.image_main %>">
+  <% } %>
+  
+  <!-- Structured Data / JSON-LD for Google -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org/",
+    "@type": "Product",
+    "name": "<%= product.name.replace(/"/g, '\\"') %>",
+    "image": "<%= product.image_main ? (settings?.site_url || 'https://fivenutrition.com') + product.image_main : '' %>",
+    "description": "<%= product.short_description ? product.short_description.replace(/"/g, '\\"') : '' %>",
+    "brand": {
+      "@type": "Brand",
+      "name": "FiveNutrition"
+    },
+    "offers": {
+      "@type": "AggregateOffer",
+      "priceCurrency": "MAD",
+      "lowPrice": "<%= variants.length > 0 ? Math.min(...variants.map(v => v.price)) : product.base_price %>",
+      "highPrice": "<%= variants.length > 0 ? Math.max(...variants.map(v => v.price)) : product.base_price %>",
+      "offerCount": "<%= variants.length > 0 ? variants.length : 1 %>",
+      "availability": "<%= (variants.length > 0 ? variants.some(v => v.stock > 0) : true) ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock' %>"
+    }
+  }
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<%- include('../partials/header') %>
+<div class="container">
+  <div class="product-detail">
+    <div class="product-gallery">
+      <% if (product.image_main) { %><img src="<%= product.image_main %>" alt="<%= product.name %>" id="main-image"><% } else { %><span style="font-size:5rem;"><i data-lucide="package"></i> </span><% } %>
+    </div>
+    <div class="product-info">
+      <% if (product.category_name) { %><a href="/shop?category=<%= product.category_slug %>" class="category-link"><%= product.category_name %></a><% } %>
+      <h1><%= product.name %></h1>
+      <div class="product-price-display" id="current-price">
+        <% if (variants.length > 0 && variants[0].compare_price > variants[0].price) { %>
+          <span style="text-decoration:line-through;color:var(--text-muted);font-size:1.5rem;margin-right:12px;font-weight:400;"><%= variants[0].compare_price.toFixed(2) %> DH</span> <%= variants[0].price.toFixed(2) %> DH
+        <% } else if (variants.length === 0 && product.compare_price > product.base_price) { %>
+          <span style="text-decoration:line-through;color:var(--text-muted);font-size:1.5rem;margin-right:12px;font-weight:400;"><%= product.compare_price.toFixed(2) %> DH</span> <%= product.base_price.toFixed(2) %> DH
+        <% } else { %>
+          <%= variants.length > 0 ? variants[0].price.toFixed(2) : product.base_price.toFixed(2) %> DH
+        <% } %>
+      </div>
+      <% if (product.short_description) { %><p style="color:var(--text-secondary);margin-bottom:16px;"><%= product.short_description %></p><% } %>
+      
+      <% if (weights.length > 0) { %>
+      <div class="variant-selector">
+        <label>Poids / Contenance</label>
+        <div class="variant-options" id="weight-options">
+          <% weights.forEach((w, i) => { %>
+            <button class="variant-btn <%= i === 0 ? 'active' : '' %>" data-weight="<%= w %>" onclick="selectWeight(this)"><%= w %></button>
+          <% }); %>
+        </div>
+      </div>
+      <% } %>
+
+      <% if (flavors.length > 0) { %>
+      <div class="variant-selector">
+        <label>Goût / Saveur</label>
+        <div class="variant-options" id="flavor-options">
+          <% flavors.forEach((f, i) => { %>
+            <button class="variant-btn <%= i === 0 ? 'active' : '' %>" data-flavor="<%= f %>" onclick="selectFlavor(this)"><%= f %></button>
+          <% }); %>
+        </div>
+      </div>
+      <% } %>
+
+      <div class="quantity-selector">
+        <label style="font-weight:600;font-size:0.85rem;color:var(--text-secondary);">Quantité :</label>
+        <button class="qty-btn" onclick="changeQty(-1)">−</button>
+        <input type="number" class="qty-input" id="quantity" value="1" min="1" max="99">
+        <button class="qty-btn" onclick="changeQty(1)">+</button>
+      </div>
+
+      <div id="stock-info" class="stock-info">En stock</div>
+
+      <div style="display:flex;gap:12px;margin-top:16px;">
+        <button class="btn btn-primary btn-lg" id="add-to-cart-btn" onclick="addToCart()" style="flex:1;background:var(--bg-card);color:var(--text);border:2px solid var(--border);"><i data-lucide="shopping-cart"></i> Ajouter au panier</button>
+        <button class="btn btn-primary btn-lg" id="buy-now-btn" onclick="openExpressModal()" style="flex:1;background:var(--accent);border:2px solid var(--accent);"><i data-lucide="zap"></i> Acheter Maintenant</button>
+      </div>
+      <% if (product.description) { %>
+      <div style="margin-top:32px;padding-top:24px;border-top:1px solid var(--border);">
+        <h3 style="font-size:1rem;margin-bottom:12px;">Description</h3>
+        <p class="product-description"><%= product.description %></p>
+      </div>
+      <% } %>
+    </div>
+  </div>
+
+  <section class="section" style="margin-top:40px;border-top:1px solid var(--border);padding-top:40px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+      <h2 class="section-title" style="margin-bottom:0;">Avis Clients (<%= reviews.length %>)</h2>
+      <% if (reviews.length > 0) { %>
+        <div style="font-size:1.5rem;font-weight:700;color:var(--accent);">
+          <i data-lucide="star" style="fill:currentColor;"></i> <%= avgRating %> <span style="font-size:1rem;color:var(--text-muted);font-weight:400;">/ 5</span>
+        </div>
+      <% } %>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr;gap:32px;">
+      <% if (reviews.length === 0) { %>
+        <p style="color:var(--text-muted);text-align:center;padding:24px;background:var(--bg-card);border-radius:var(--radius);">Soyez le premier à donner votre avis sur ce produit !</p>
+      <% } else { %>
+        <div class="reviews-list" style="display:flex;flex-direction:column;gap:16px;">
+          <% reviews.forEach(r => { %>
+            <div style="background:var(--bg-card);border:1px solid var(--border);padding:16px;border-radius:var(--radius);">
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+                <strong style="color:var(--text-primary);"><%= r.first_name ? r.first_name + ' ' + (r.last_name||'') : (r.guest_name || 'Client Anonyme') %></strong>
+                <span style="color:#ffc107;font-size:0.9rem;"><%= '★'.repeat(r.rating) %><%= '☆'.repeat(5 - r.rating) %></span>
+              </div>
+              <p style="color:var(--text-secondary);font-size:0.9rem;line-height:1.5;margin-bottom:8px;"><%= r.comment %></p>
+              <div style="font-size:0.75rem;color:var(--text-muted);"><%= new Date(r.created_at).toLocaleDateString('fr-FR', {year:'numeric', month:'long', day:'numeric'}) %></div>
+            </div>
+          <% }); %>
+        </div>
+      <% } %>
+
+      <div class="review-form-container" style="background:var(--bg-card);padding:24px;border-radius:var(--radius);border:1px solid var(--border);">
+        <h3 style="font-size:1.1rem;margin-bottom:16px;">Laisser un avis</h3>
+        <form action="/product/<%= product.id %>/review" method="POST">
+          <% if (!user) { %>
+            <div class="form-group">
+              <label>Votre nom *</label>
+              <input type="text" name="guest_name" class="form-control" required placeholder="Ex: Karim">
+            </div>
+          <% } %>
+          <div class="form-group">
+            <label>Note sur 5 *</label>
+            <select name="rating" class="form-control" required>
+              <option value="5"><i data-lucide="star" style="fill:currentColor;"></i><i data-lucide="star" style="fill:currentColor;"></i><i data-lucide="star" style="fill:currentColor;"></i><i data-lucide="star" style="fill:currentColor;"></i><i data-lucide="star" style="fill:currentColor;"></i> Parfait !</option>
+              <option value="4"><i data-lucide="star" style="fill:currentColor;"></i><i data-lucide="star" style="fill:currentColor;"></i><i data-lucide="star" style="fill:currentColor;"></i><i data-lucide="star" style="fill:currentColor;"></i> Très bien</option>
+              <option value="3"><i data-lucide="star" style="fill:currentColor;"></i><i data-lucide="star" style="fill:currentColor;"></i><i data-lucide="star" style="fill:currentColor;"></i> Correct</option>
+              <option value="2"><i data-lucide="star" style="fill:currentColor;"></i><i data-lucide="star" style="fill:currentColor;"></i> Décevant</option>
+              <option value="1"><i data-lucide="star" style="fill:currentColor;"></i> À éviter</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Votre commentaire (Optionnel)</label>
+            <textarea name="comment" class="form-control" rows="3" placeholder="Qu'avez-vous pensé de ce produit ?"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Publier mon avis</button>
+          <p style="font-size:0.75rem;color:var(--text-muted);margin-top:8px;text-align:center;">Votre avis sera modéré avant publication.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <% if (relatedProducts.length > 0) { %>
+  <section class="section">
+    <h2 class="section-title">Produits Similaires</h2>
+    <div class="product-grid">
+      <% relatedProducts.forEach(p => { %>
+        <a href="/product/<%= p.slug %>" class="product-card">
+          <div class="product-card-img"><% if (p.image_main) { %><img src="<%= p.image_main %>" alt="<%= p.name %>"><% } else { %><span class="placeholder-icon"><i data-lucide="package"></i> </span><% } %></div>
+          <div class="product-card-body">
+            <div class="product-card-title"><%= p.name %></div>
+            <div class="product-card-price"><%= p.min_price ? p.min_price.toFixed(2) : p.base_price.toFixed(2) %> DH</div>
+          </div>
+        </a>
+      <% }); %>
+    </div>
+  </section>
+  <% } %>
+</div>
+
+<script>
+const variants = <%- JSON.stringify(variants) %>;
+const productId = <%= product.id %>;
+let selectedWeight = '<%= weights[0] || "" %>';
+let selectedFlavor = '<%= flavors[0] || "" %>';
+
+function updateAvailableFlavors() {
+  const availableFlavors = variants.filter(v => v.weight === selectedWeight).map(v => v.flavor);
+  const flavorBtns = document.querySelectorAll('#flavor-options .variant-btn');
+  
+  if (flavorBtns.length > 0) {
+    let flavorStillValid = false;
+    flavorBtns.forEach(b => {
+      const f = b.dataset.flavor;
+      if (availableFlavors.includes(f)) {
+        b.style.display = 'inline-block';
+        if (selectedFlavor === f) flavorStillValid = true;
+      } else {
+        b.style.display = 'none';
+      }
+    });
+
+    if (!flavorStillValid && availableFlavors.length > 0) {
+      selectedFlavor = availableFlavors[0];
+      flavorBtns.forEach(b => b.classList.remove('active'));
+      const newBtn = document.querySelector(`#flavor-options .variant-btn[data-flavor="${selectedFlavor}"]`);
+      if (newBtn) newBtn.classList.add('active');
+    }
+  }
+}
+
+function selectWeight(btn) {
+  document.querySelectorAll('#weight-options .variant-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  selectedWeight = btn.dataset.weight;
+  updateAvailableFlavors();
+  updateVariant();
+}
+
+function selectFlavor(btn) {
+  document.querySelectorAll('#flavor-options .variant-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  selectedFlavor = btn.dataset.flavor;
+  updateVariant();
+}
+
+function updateVariant() {
+  const v = variants.find(v => v.weight === selectedWeight && (!selectedFlavor || v.flavor === selectedFlavor));
+  const si = document.getElementById('stock-info');
+  const priceDisplay = document.getElementById('current-price');
+  const addBtn = document.getElementById('add-to-cart-btn');
+
+  if (v) {
+    if (v.compare_price && v.compare_price > v.price) {
+      priceDisplay.innerHTML = `<span style="text-decoration:line-through;color:var(--text-muted);font-size:1.5rem;margin-right:12px;font-weight:400;">${v.compare_price.toFixed(2)} DH</span> ${v.price.toFixed(2)} DH`;
+    } else {
+      priceDisplay.textContent = v.price.toFixed(2) + ' DH';
+    }
+    addBtn.disabled = false;
+    addBtn.style.opacity = '1';
+    if (v.stock > 10) { si.textContent = 'En stock'; si.className = 'stock-info'; }
+    else if (v.stock > 0) { si.textContent = 'Plus que ' + v.stock + ' en stock'; si.className = 'stock-info low'; }
+    else { si.textContent = 'Rupture de stock'; si.className = 'stock-info out'; addBtn.disabled = true; addBtn.style.opacity = '0.5'; }
+  } else {
+    si.textContent = 'Combinaison indisponible';
+    si.className = 'stock-info out';
+    addBtn.disabled = true;
+    addBtn.style.opacity = '0.5';
+  }
+}
+
+function changeQty(d) {
+  const inp = document.getElementById('quantity');
+  const v = Math.max(1, parseInt(inp.value) + d);
+  inp.value = v;
+}
+
+function addToCart() {
+  const v = variants.find(v => v.weight === selectedWeight && (!selectedFlavor || v.flavor === selectedFlavor));
+  if (!v) return alert('Veuillez sélectionner une variante valide');
+  if (v.stock <= 0) return alert('Produit en rupture de stock');
+  
+  const qty = parseInt(document.getElementById('quantity').value);
+  const btn = document.getElementById('add-to-cart-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<i data-lucide="loader"></i> Ajout...';
+  if (window.lucide) window.lucide.createIcons();
+
+  fetch('/cart/add', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ variant_id: v.id, quantity: qty })
+  }).then(r => r.json()).then(data => {
+    btn.disabled = false;
+    btn.innerHTML = '<i data-lucide="shopping-cart"></i> Ajouter au panier';
+    if (window.lucide) window.lucide.createIcons();
+    if (data.success) {
+      const badge = document.getElementById('cart-badge');
+      if (badge) {
+        badge.textContent = data.cartCount;
+        badge.style.display = 'flex';
+      } else {
+        const icon = document.querySelector('.cart-icon');
+        if (icon) {
+          icon.innerHTML = '<i data-lucide="shopping-cart"></i><span class="cart-badge" id="cart-badge" style="display:flex;">' + data.cartCount + '</span>';
+          if (window.lucide) window.lucide.createIcons();
+        }
+      }
+      openSideCart();
+    } else {
+      if (data.error === 'Non authentifié') window.location.href = '/login?redirect=' + encodeURIComponent(window.location.pathname);
+      else alert('<i data-lucide="x-circle"></i> ' + data.error);
+    }
+  }).catch(() => {
+    btn.disabled = false;
+    btn.textContent = '<i data-lucide="shopping-cart"></i>  Ajouter au panier';
+    alert('Erreur de connexion');
+  });
+}
+
+// Initialisation
+updateAvailableFlavors();
+updateVariant();
+// Express Checkout Logic
+function openExpressModal() {
+  const v = variants.find(v => v.weight === selectedWeight && (!selectedFlavor || v.flavor === selectedFlavor));
+  if (!v || v.stock < 1) return alert("Produit non disponible dans cette variante.");
+  const qty = parseInt(document.getElementById('quantity').value) || 1;
+  document.getElementById('express-variant-id').value = v.id;
+  document.getElementById('express-qty').value = qty;
+  document.getElementById('express-modal').style.display = 'flex';
+}
+
+function closeExpressModal() {
+  document.getElementById('express-modal').style.display = 'none';
+}
+</script>
+
+<!-- Express Modal -->
+<div id="express-modal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);z-index:9999;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:var(--bg-card);border-radius:var(--radius);padding:32px;width:100%;max-width:500px;position:relative;">
+    <button onclick="closeExpressModal()" style="position:absolute;top:16px;right:16px;background:none;border:none;cursor:pointer;color:var(--text-muted);"><i data-lucide="x"></i></button>
+    <h2 style="font-family:'Bebas Neue',sans-serif;letter-spacing:1px;margin-bottom:16px;color:var(--accent);">Achat Express ⚡</h2>
+    <p style="color:var(--text-secondary);font-size:0.9rem;margin-bottom:24px;">Remplissez ces informations et nous vous expédierons votre commande immédiatement. Paiement à la livraison.</p>
+    
+    <form action="/checkout/express" method="POST" style="display:flex;flex-direction:column;gap:16px;">
+      <input type="hidden" name="variant_id" id="express-variant-id">
+      <input type="hidden" name="quantity" id="express-qty">
+      
+      <div style="display:flex;gap:16px;">
+        <div style="flex:1;"><label style="font-weight:600;font-size:0.85rem;">Prénom</label><input type="text" name="first_name" class="form-control" required></div>
+        <div style="flex:1;"><label style="font-weight:600;font-size:0.85rem;">Nom</label><input type="text" name="last_name" class="form-control" required></div>
+      </div>
+      <div><label style="font-weight:600;font-size:0.85rem;">Téléphone</label><input type="tel" name="phone" class="form-control" required></div>
+      <div><label style="font-weight:600;font-size:0.85rem;">Ville</label><input type="text" name="city" class="form-control" required></div>
+      <div><label style="font-weight:600;font-size:0.85rem;">Adresse</label><input type="text" name="address" class="form-control" required></div>
+      
+      <button type="submit" class="btn btn-primary btn-lg" style="margin-top:16px;background:var(--accent);border-color:var(--accent);"><i data-lucide="check-circle"></i> Confirmer la commande</button>
+    </form>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
+</body></html>

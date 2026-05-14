@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title><%= title %></title><link rel="stylesheet" href="/css/style.css"></head><body>
+<%- include('../partials/header') %>
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <a href="/admin"><i data-lucide="layout-dashboard"></i>  Dashboard</a><a href="/admin/products"><i data-lucide="package"></i>  Produits</a><a href="/admin/categories" class="active"><i data-lucide="tag"></i>  Catégories</a><a href="/admin/orders"><i data-lucide="shopping-cart"></i>  Commandes</a><a href="/admin/customers"><i data-lucide="users"></i>  Clients</a><a href="/admin/coupons"><i data-lucide="ticket"></i>  Codes Promo</a><a href="/admin/reviews"><i data-lucide="star" style="fill:currentColor;"></i> Avis Clients</a>
+    <a href="/admin/settings"><i data-lucide="settings"></i>  Paramètres</a><a href="/" style="margin-top:24px;border-top:1px solid var(--border);padding-top:12px;"><i data-lucide="globe"></i>  Voir la boutique</a>
+  </aside>
+  <main class="admin-content">
+    <h1><i data-lucide="tag"></i>  Catégories</h1>
+    <% if (typeof success !== 'undefined' && success) { %><div class="alert alert-success"><%= success %></div><% } %>
+    
+    <div class="admin-form-card">
+      <h2>Ajouter une catégorie</h2>
+      <form method="POST" action="/admin/categories/add" enctype="multipart/form-data">
+        <div class="form-row">
+          <div class="form-group"><label>Nom *</label><input type="text" name="name" class="form-control" required></div>
+          <div class="form-group"><label>Ordre</label><input type="number" name="sort_order" class="form-control" value="0"></div>
+        </div>
+        <div class="form-group"><label>Description</label><input type="text" name="description" class="form-control"></div>
+        <div class="form-group"><label>Image</label><input type="file" name="image" class="form-control" accept="image/*"></div>
+        <button type="submit" class="btn btn-primary">+ Ajouter</button>
+      </form>
+    </div>
+
+    <table class="admin-table">
+      <thead><tr><th>Ordre</th><th>Nom</th><th>Description</th><th>Produits</th><th>Statut</th><th>Actions</th></tr></thead>
+      <tbody>
+        <% categories.forEach(c => { %>
+        <tr>
+          <td><%= c.sort_order %></td><td><strong><%= c.name %></strong></td>
+          <td style="color:var(--text-muted);font-size:0.85rem;"><%= c.description || '-' %></td>
+          <td><%= c.product_count %></td>
+          <td><span class="status-badge <%= c.is_active ? 'status-confirmed' : 'status-cancelled' %>"><%= c.is_active ? 'Active' : 'Inactive' %></span></td>
+          <td>
+            <form method="POST" action="/admin/categories/delete/<%= c.id %>" style="display:inline;" onsubmit="return confirm('Supprimer cette catégorie ?')">
+              <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
+            </form>
+          </td>
+        </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </main>
+</div>
+</body></html>

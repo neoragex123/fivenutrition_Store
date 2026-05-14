@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title><%= title %></title><link rel="stylesheet" href="/css/style.css"></head><body>
+<%- include('../partials/header') %>
+<div class="container">
+  <div class="order-success">
+    <div class="check-icon">✓</div>
+    <h1>Commande Confirmée !</h1>
+    <div class="order-num"><%= order.order_number %></div>
+    <p style="color:var(--text-secondary);margin-bottom:24px;">Merci pour votre commande ! Vous recevrez un appel de confirmation sous 24h. Le paiement se fait à la livraison.</p>
+    <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;text-align:left;margin-bottom:24px;">
+      <h3 style="font-size:1rem;margin-bottom:12px;">Détails de la commande</h3>
+      <% items.forEach(item => { %>
+        <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:0.9rem;border-bottom:1px solid var(--border);">
+          <span><%= item.product_name %> (<%= item.variant_info %>) × <%= item.quantity %></span>
+          <span style="font-weight:600;"><%= item.total_price.toFixed(2) %> DH</span>
+        </div>
+      <% }); %>
+      <div style="display:flex;justify-content:space-between;padding:8px 0;font-size:0.9rem;"><span>Livraison</span><span><%= order.shipping_cost === 0 ? 'Gratuite' : order.shipping_cost.toFixed(2) + ' DH' %></span></div>
+      <div style="display:flex;justify-content:space-between;padding:12px 0;font-weight:700;font-size:1.1rem;color:var(--accent);border-top:2px solid var(--accent);margin-top:4px;"><span>Total</span><span><%= order.total_amount.toFixed(2) %> DH</span></div>
+    </div>
+    <a href="/shop" class="btn btn-primary">Continuer mes achats</a>
+    <a href="/orders" class="btn btn-secondary" style="margin-left:8px;">Mes commandes</a>
+  </div>
+</div>
+<%- include('../partials/footer') %>
+</body></html>

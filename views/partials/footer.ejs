@@ -1,0 +1,100 @@
+<footer class="footer" style="background:#1a1a1a;padding:50px 0 20px;color:#ccc;">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <h3 style="font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:2px;color:var(--accent);margin-bottom:16px;">FIVE<span style="color:#fff;">NUTRITION</span></h3>
+        <p style="color:#888;font-size:0.85rem;line-height:1.8;margin-bottom:16px;">Votre boutique de compléments alimentaires sportifs au Maroc. Qualité premium, produits authentiques.</p>
+        <form id="newsletter-form" style="display:flex;gap:8px;position:relative;">
+          <input type="email" name="email" id="newsletter-email" placeholder="Votre email (Promos)" required style="padding:8px 12px;border-radius:var(--radius);border:none;flex:1;background:#333;color:#fff;font-size:0.8rem;">
+          <button type="submit" id="newsletter-btn" style="background:var(--accent);color:#fff;border:none;padding:8px 12px;border-radius:var(--radius);cursor:pointer;font-weight:bold;font-size:0.8rem;">OK</button>
+        </form>
+        <div id="newsletter-msg" style="color:var(--success);font-size:0.8rem;margin-top:8px;display:none;font-weight:600;"><i data-lucide="check" style="width:14px;height:14px;vertical-align:middle;"></i> Merci pour votre inscription !</div>
+        
+        <script>
+          document.getElementById('newsletter-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('newsletter-email').value;
+            fetch('/newsletter', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email })
+            }).then(() => {
+              document.getElementById('newsletter-form').style.display = 'none';
+              document.getElementById('newsletter-msg').style.display = 'block';
+            });
+          });
+        </script>
+      </div>
+      <div>
+        <h3 style="font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:1px;text-transform:uppercase;color:#fff;">Navigation</h3>
+        <ul>
+          <li><a href="/" style="color:#999;">Accueil</a></li>
+          <li><a href="/shop" style="color:#999;">Boutique</a></li>
+          <li><a href="/blog" style="color:#999;">Blog & Conseils</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3 style="font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:1px;text-transform:uppercase;color:#fff;">Mon Compte</h3>
+        <ul>
+          <li><a href="/login" style="color:#999;">Connexion</a></li>
+          <li><a href="/register" style="color:#999;">Inscription</a></li>
+          <li><a href="/wishlist" style="color:#999;">Ma Liste d'Envies ❤️</a></li>
+          <li><a href="/track" style="color:#999;">Suivre ma commande</a></li>
+          <li><a href="/profile" style="color:#999;">Mon Profil</a></li>
+          <li><a href="/orders" style="color:#999;">Mes Commandes</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3 style="font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:1px;text-transform:uppercase;color:#fff;">Contact</h3>
+        <ul>
+          <li style="color:#888;font-size:0.85rem;"><i data-lucide="map-pin" style="display:inline;vertical-align:-3px;margin-right:4px;width:1.2em;height:1.2em;"></i> <%= settings.store_address || 'Casablanca, Maroc' %></li>
+          <li style="color:#888;font-size:0.85rem;"><i data-lucide="phone" style="display:inline;vertical-align:-3px;margin-right:4px;width:1.2em;height:1.2em;"></i> <%= settings.store_phone || '' %></li>
+          <li style="color:#888;font-size:0.85rem;"><i data-lucide="mail" style="display:inline;vertical-align:-3px;margin-right:4px;width:1.2em;height:1.2em;"></i> <%= settings.store_email || '' %></li>
+        </ul>
+      </div>
+    </div>
+    <div style="border-top:1px solid rgba(255,255,255,0.1);padding-top:20px;text-align:center;color:#666;font-size:0.8rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <div>© <%= new Date().getFullYear() %> <span style="color:var(--accent);font-weight:600;">FiveNutrition</span>. Tous droits réservés.</div>
+      <div style="display:flex;gap:16px;">
+        <a href="/legal/terms" style="color:#888;">Conditions de Vente</a>
+        <a href="/legal/privacy" style="color:#888;">Confidentialité</a>
+        <a href="/contact" style="color:#888;">Contact</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- Bouton WhatsApp Flottant -->
+<a href="https://wa.me/<%= (settings.store_phone || '').replace(/[^0-9]/g, '') %>" target="_blank" rel="noopener noreferrer" style="position:fixed;bottom:24px;left:24px;background:#25D366;color:#fff;width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;box-shadow:0 6px 16px rgba(37,211,102,0.3);z-index:999;transition:all 0.3s ease;" class="whatsapp-float">
+  <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-circle"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+</a>
+<style>
+.whatsapp-float:hover { transform: scale(1.1) translateY(-5px); box-shadow:0 12px 24px rgba(37,211,102,0.4); }
+</style>
+<%- include('side-cart') %>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>lucide.createIcons();</script>
+
+<script>
+function toggleWishlist(productId, btn) {
+  fetch('/wishlist/toggle', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ product_id: productId })
+  }).then(r => r.json()).then(data => {
+    if (data.success) {
+      const icon = btn.querySelector('svg');
+      if (icon) {
+        if (data.added) {
+          icon.style.fill = 'currentColor';
+          btn.style.color = 'var(--danger)';
+        } else {
+          icon.style.fill = 'none';
+          btn.style.color = 'var(--text-muted)';
+        }
+      }
+    }
+  });
+}
+</script>
