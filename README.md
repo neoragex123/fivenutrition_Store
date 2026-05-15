@@ -41,7 +41,7 @@ FiveNutrition is a full-featured, modern B2C e-commerce platform specialized in 
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/your-username/fivenutrition.git
+   git clone https://github.com/neoragex123/fivenutrition.git
    cd fivenutrition
    ```
 
